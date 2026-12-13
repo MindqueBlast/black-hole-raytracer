@@ -111,8 +111,8 @@ Assumptions:
 - Infinitely thin equatorial disk (**GPU shading path**).
 - Emitters on stable circular orbits: inner edge \(\ge 6M\).
 - Scene clamp keeps the outer radius large enough that the approximate
-  Page-Thorne temperature peak (\(\sim 1.5\,r_{\mathrm{in}}\)) lies on the disk
-  (`outer � max(2.5 r_in, 12M)`).
+  Page–Thorne temperature peak (\(\sim 1.5\,r_{\mathrm{in}}\)) lies on the disk
+  (`outer ≥ max(2.5 r_in, 12M)`).
 - Keplerian angular velocity from infinity: \(\Omega = \sqrt{M/r^3}\).
 
 Frequency factor to infinity for a circular emitter:
@@ -139,13 +139,13 @@ This is **not** general-relativistic radiative transfer.
 |------|------|
 | CPU `geodesic.js` | float64 RK4 + capture/escape/exhausted classification |
 | CPU `disk.js` | ISCO clamp, \(g\), \(T\), emission weight helpers |
-| GPU `shader.js` | float32 RK4 + disk hits, � compositing, starfield, artistic swirl |
+| GPU `shader.js` | float32 RK4 + disk hits, α compositing, starfield, artistic swirl |
 
-Documented divergences (not bugs to "fix" by renaming physics):
+Documented divergences (not bugs to “fix” by renaming physics):
 
 - GPU may treat near-opaque disk compositing as `RAY_CAPTURED` (opacity kill), which is not geometric horizon capture.
-- GPU escape detection is segment-crossing based; it lacks the CPU "already outside escape sphere" shortcut.
-- Exact bit agreement float64  float32 is **not** expected and is **not** tested via pixel readback.
+- GPU escape detection is segment-crossing based; it lacks the CPU “already outside escape sphere” shortcut.
+- Exact bit agreement float64 ↔ float32 is **not** expected and is **not** tested via pixel readback.
 
 ## Verification matrix
 
@@ -156,8 +156,8 @@ Documented divergences (not bugs to "fix" by renaming physics):
 | Mass scaling of steps / capture classification | `tests/geodesic-reliability.test.js` | Verified on CPU |
 | Shader uses mass-dependent \(a\), shared step coeffs, no exhausted starfield | `tests/shader-contract.test.js` (source strings) | Source-only |
 | Export schema / model id / max steps | `tests/export-contract.test.js` | Verified without WebGL |
-| Per-ray GPU `readPixels` / golden PNG CI | - | **Not verified** |
-| Tetrad camera / Kerr / full GRRT | - | **Not implemented** |
+| Per-ray GPU `readPixels` / golden PNG CI | — | **Not verified** |
+| Tetrad camera / Kerr / full GRRT | — | **Not implemented** |
 
 Run: `npm test`.
 
@@ -166,13 +166,13 @@ Run: `npm test`.
 1. Schwarzschild null orbits; photon sphere \(r_{\mathrm{ph}}=3M\); critical impact
    \(b_c = 3\sqrt{3}\,M\) (standard GR textbooks / geodesic reduction).
 2. J. M. Bardeen, W. H. Press, and S. A. Teukolsky, *Astrophysical Journal*
-   **178**, 347 (1972) - circular orbits and the Schwarzschild ISCO at \(6M\).
-3. J.-P. Luminet, *Astronomy & Astrophysics* **75**, 228 (1979) - thin-disk
+   **178**, 347 (1972) — circular orbits and the Schwarzschild ISCO at \(6M\).
+3. J.-P. Luminet, *Astronomy & Astrophysics* **75**, 228 (1979) — thin-disk
    image morphology this project only approximates.
 4. J. Bodenner and C. M. Will, *American Journal of Physics* **71**, 770 (2003),
-   eq. (29) - weak deflection
+   eq. (29) — weak deflection
    \(\Delta\phi = 4M/b + (15\pi/4)(M/b)^2 + O((M/b)^3)\).
-5. D. N. Page and K. S. Thorne, *Astrophysical Journal* **191**, 499 (1974) -
+5. D. N. Page and K. S. Thorne, *Astrophysical Journal* **191**, 499 (1974) —
    zero-torque disk temperature factor.
 
 ## Explicit non-claims
@@ -181,5 +181,5 @@ Run: `npm test`.
 - Not a research-grade imaging pipeline.
 - Not a complete general-relativistic photon geodesic (four-momentum) solver.
 - Not full GR radiative transfer or polarized transfer.
-- "Horizon cutoff off" is a visualization switch, not a naked-singularity spacetime.
-- No automated per-ray GPUCPU pixel comparison in CI.
+- “Horizon cutoff off” is a visualization switch, not a naked-singularity spacetime.
+- No automated per-ray GPU↔CPU pixel comparison in CI.
