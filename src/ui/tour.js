@@ -346,6 +346,9 @@ function renderStep() {
 function goTo(index) {
   if (index < 0 || index >= STEPS.length) return;
   state.index = index;
+  const target = getTargetEl(STEPS[index]?.target);
+  const panel = target?.closest('[role=tabpanel]');
+  if (panel?.hidden) document.getElementById(panel.getAttribute('aria-labelledby'))?.click();
   renderStep();
 }
 
