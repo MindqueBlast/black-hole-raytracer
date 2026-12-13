@@ -1,14 +1,19 @@
+import { motion } from './motion.js';
 /** Accessible instrument tabs; independent of renderer and validation state. */
 export function initWorkbench() {
   const tabs = Array.from(document.querySelectorAll('.inspector-tabs [role="tab"]'));
   if (!tabs.length) return;
   function select(tab, focus = false) {
+    const previous=tabs.find(t=>t.getAttribute('aria-selected')==='true');
     for (const button of tabs) {
       const active = button === tab;
       button.setAttribute('aria-selected', String(active));
       button.tabIndex = active ? 0 : -1;
       document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
     }
+    const index=tabs.indexOf(tab);
+    tab.parentElement.style.setProperty('--tab-index', String(index));
+    if(previous!==tab) motion(document.getElementById(tab.getAttribute('aria-controls')), [{opacity:.2,transform:'translateX('+ (index>tabs.indexOf(previous)?8:-8)+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:300});
     if (focus) tab.focus({preventScroll:true});
   }
   tabs.forEach((tab,index)=>{
