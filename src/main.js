@@ -14,6 +14,7 @@ import { criticalImpactParameter } from './physics/geodesic.js';
 import { initTheme } from './ui/theme.js';
 import { initTour } from './ui/tour.js';
 import { initWorkbench } from './ui/workbench.js';
+import { initMotion } from './ui/motion.js';
 import { showToast } from './ui/toast.js';
 import './style.css';
 
@@ -450,7 +451,7 @@ function updateScienceWarnings(sceneState) {
   const warnings = [];
   if (toggleHorizonOff.checked) {
     warnings.push(
-      'Horizon cutoff is off — capture uses an absolute singularity cutoff (0.1), not a different spacetime.'
+      'The horizon cutoff is off. Rays are still stopped at the small-radius cutoff (0.1).'
     );
   }
   if (sceneState.cameraDist < VALIDATED_CAM_OVER_M * sceneState.mass) {
@@ -462,7 +463,7 @@ function updateScienceWarnings(sceneState) {
     sceneState.mass <= MASS_SLIDER_MIN + 1e-9 ||
     sceneState.mass >= MASS_SLIDER_MAX - 1e-9
   ) {
-    warnings.push('Mass is at a UI slider extreme; treat results as exploratory.');
+    warnings.push('Mass is at the edge of the available range. Interpret the render with care.');
   }
 
   if (warnings.length === 0) {
@@ -517,7 +518,7 @@ btnExport.addEventListener('click', () => {
     canvas.toBlob(blob => {
       if (!blob) { showToast('PNG encode failed.', { tone: 'danger' }); return; }
       downloadBlob(base + '.png', blob);
-      showToast('Snapshot PNG requested. Use Snapshot JSON for its matching metadata.', { tone: 'success' });
+      showToast('Image download started. Snapshot JSON saves the matching settings.', { tone: 'success' });
     }, 'image/png');
   } catch (err) {
     console.error(err);
@@ -527,7 +528,7 @@ btnExport.addEventListener('click', () => {
 document.getElementById('btn-export-metadata').addEventListener('click', () => {
   if (!lastSnapshot) { showToast('Take a PNG snapshot first.', {tone:'danger'}); return; }
   downloadBlob(lastSnapshot.base + '.json', new Blob([JSON.stringify(lastSnapshot.meta,null,2)], {type:'application/json'}));
-  showToast('Matching snapshot metadata requested.', {tone:'success'});
+  showToast('Settings download started.', {tone:'success'});
 });
 
 if (infoModelId) infoModelId.textContent = MODEL_ID;
@@ -542,6 +543,7 @@ diagnosticMode.addEventListener('change', () => {
 initValidation({renderer, scene, camera, uniforms, markDirty, downloadBlob});
 initTheme();
 initWorkbench();
+initMotion();
 initTour({ helpButton: btnHelp });
 
 resizeCanvas();

@@ -94,17 +94,18 @@ export function initValidation(ctx){
   const gl=renderer.getContext(), precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
   const precisionInfo={precisionBits:precision?.precision??0,rangeMin:precision?.rangeMin,rangeMax:precision?.rangeMax};
   el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; float32 unit roundoff ≈ 6×10⁻⁸ (spacing ≈ 1.2×10⁻⁷).';
+  const summaryLabels={maxDeviation:'Max deviation',expected:'Expected',fittedExponent:'Fitted exponent',lastPairExponent:'Last pair exponent',expectedExponent:'Expected exponent',extrapolatedCoefficient:'Extrapolated coefficient',expectedCoefficient:'Expected coefficient',relativeError:'Relative error',bracketWidth:'Bracket width',completed:'Bisections',bc:'Critical b',exact:'Analytic b',reference:'Reference',order:'Measured order',sameStepOutcomeMismatches:'Same-step disagreements',referenceOutcomeMismatches:'Reference disagreements',maxEscapedAngleError:'Max escape angle error (rad)'};
   const results=new Map(), buttons=[...document.querySelectorAll('[data-test]'),el('run-all-tests'),el('run-crosscheck')];
   let worker=null, queue=[];
   const status=el('validation-status'), progress=el('validation-progress');
-  const busy=value=>{buttons.forEach(b=>b.disabled=value);el('cancel-validation').disabled=!value;};
+  const busy=value=>{buttons.forEach(b=>b.disabled=value);el('cancel-validation').disabled=!value;el('validation-panel').setAttribute('aria-busy',String(value));};
   function renderResult(value){
     results.set(value.test,value);
     const root=el('validation-results');root.replaceChildren();
     for(const r of results.values()){
-      const wrap=document.createElement('details');wrap.open=true;
+      const wrap=document.createElement('details');wrap.open=true;if(r.test===value.test)wrap.classList.add('new-result');
       const heading=document.createElement('summary');heading.textContent=r.test+' results';wrap.append(heading);
-      const data=document.createElement('p');data.textContent=Object.entries(r.summary).map(([k,v])=>k+': '+fmt(v)).join(' · ');wrap.append(data);
+      const data=document.createElement('p');data.textContent=Object.entries(r.summary).map(([k,v])=>(summaryLabels[k]??k)+': '+fmt(v)).join(' · ');wrap.append(data);
       const graph=chart(r);
       const graphs=graph?[graph]:[];
       if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'α − 4M/b (rad)',logx:true,logy:true}));
@@ -121,8 +122,8 @@ export function initValidation(ctx){
   }
   function finish(message){worker?.terminate();worker=null;queue=[];busy(false);status.textContent=message;}
   function next(){
-    if(!queue.length){finish('Numeric tests complete. Export results for the paper.');return;}
-    const test=queue.shift();status.textContent='Running '+test+'…';progress.value=0;
+    if(!queue.length){finish('Tests finished. Download the results as JSON or CSV.');return;}
+    const test=queue.shift();status.textContent='Running '+({straightness:'straightness',deflection:'deflection',captureThreshold:'capture threshold',convergence:'convergence'}[test]??test)+'…';progress.value=0;
     worker=new Worker(new URL('../validation-worker.js',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(data.type==='progress')progress.value=data.frac;
@@ -134,9 +135,9 @@ export function initValidation(ctx){
   function start(tests){busy(true);queue=[...tests];next();}
   buttons.filter(b=>b.dataset.test).forEach(b=>b.onclick=()=>start([b.dataset.test]));
   el('run-all-tests').onclick=()=>start(['straightness','deflection','captureThreshold','convergence']);
-  el('cancel-validation').onclick=()=>finish('Cancelled. Completed results retained.');
+  el('cancel-validation').onclick=()=>finish('Cancelled. Finished results are still available.');
   el('run-crosscheck').onclick=()=>{
-    busy(true);status.textContent='Reading GPU probe pixels…';
+    busy(true);status.textContent='Comparing GPU rays with the CPU reference…';
     setTimeout(()=>{try{renderResult(gpuProbe(ctx));finish('GPU probe complete.');}catch(e){finish('GPU probe failed: '+e.message);}},30);
   };
   el('validation-json').onclick=()=>downloadBlob('black-hole-validation.json',new Blob([JSON.stringify({precision:precisionInfo,results:[...results.values()]},null,2)],{type:'application/json'}));

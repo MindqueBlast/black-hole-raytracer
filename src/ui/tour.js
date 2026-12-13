@@ -7,15 +7,15 @@ const STEPS = [
   {
     id: 'welcome-viewport',
     target: 'viewport',
-    title: 'Welcome to the observatory',
-    body: 'This image visualizes light bending around a Schwarzschild black hole using a documented Cartesian ray model—not a Kerr spacetime and not full radiative transfer.',
+    title: 'The ray tracer',
+    body: 'The image is built by tracing light around a Schwarzschild black hole. It uses a spatial ray equation, not a rotating black-hole metric or full radiative transfer.',
     primary: 'Next',
   },
   {
     id: 'camera',
     target: 'viewport',
     title: 'Explore the black hole',
-    body: 'Drag on the viewport to orbit and change inclination. On touch devices, use a single-finger drag.',
+    body: 'Drag the image to orbit the black hole. Use the inclination slider for a specific angle.',
     primary: 'Next',
     awaitDrag: true,
   },
@@ -23,49 +23,49 @@ const STEPS = [
     id: 'mass',
     target: 'control-mass',
     title: 'Adjust the simulation',
-    body: 'Mass M sets the geometric scale. The horizon (2M), photon sphere (3M), and ISCO (6M) all move with it—the same M used in the ray integrator.',
+    body: 'Mass M sets the length scale. The horizon is at 2M, the photon sphere at 3M, and the ISCO at 6M.',
     primary: 'Next',
   },
   {
     id: 'disk',
     target: 'control-disk',
     title: 'Explore the accretion disk',
-    body: 'The thin disk starts at or outside the ISCO. Circular-orbit Doppler uses a consistent frequency factor; swirl texture is artistic emissivity, not full GR transfer.',
+    body: 'The disk starts at or outside the ISCO. Turn Doppler on or off to compare the brightness of the two sides. The swirl is a visual texture.',
     primary: 'Next',
   },
   {
     id: 'presets',
     target: 'presets',
     title: 'Try a preset',
-    body: 'Reference, Inclined, and Horizon off load validated configurations. Horizon off disables the capture cutoff for visualization—it is not a naked-singularity metric.',
+    body: 'Reference and Inclined change the viewing setup. Horizon off removes the horizon cutoff only; it does not change the spacetime.',
     primary: 'Next',
   },
   {
     id: 'science',
     target: 'science-panel',
     title: 'Understand the science panel',
-    body: 'Selected parameters, calculated radii (2M, 3M, 6M), and render diagnostics (FPS, resolution) are listed separately so telemetry is never mistaken for a physical measurement.',
+    body: 'Science lists the current parameters, the characteristic radii, the critical impact parameter, and the renderer settings.',
     primary: 'Next',
   },
   {
     id: 'export',
     target: 'export',
     title: 'Save your results',
-    body: 'Snapshot downloads a PNG of the framebuffer. Snapshot JSON exports the matching parameters needed to reproduce the run.',
+    body: 'Snapshot saves the image. Use Snapshot JSON to save the settings used for that same image.',
     primary: 'Next',
   },
   {
     id: 'theme',
     target: 'theme',
-    title: 'Personalize the experience',
-    body: 'Choose System, Light, or Dark for the interface chrome. Theme changes never alter the ray trajectories or scientific output.',
+    title: 'Change the theme',
+    body: 'Choose System, Light, or Dark. It changes the interface, not the rays.',
     primary: 'Next',
   },
   {
     id: 'done',
     target: null,
     title: 'Ready to explore',
-    body: 'Experiment freely. Restart this tour anytime from Help.',
+    body: 'Try a different viewing angle or run a validation test. You can reopen this tour from Help.',
     primary: 'Finish',
   },
 ];
@@ -115,7 +115,7 @@ function ensureDom() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
         <h2 id="welcome-title">Black Hole Observatory</h2>
-        <p>Interactive Schwarzschild ray tracing—explore lensing, disk parameters, and reproducible snapshots.</p>
+        <p>Trace light around a Schwarzschild black hole, adjust the disk and viewing angle, and test the numerical model.</p>
         <div class="tour-welcome-actions">
           <button type="button" class="btn btn-primary" data-welcome-start>Start guided tour</button>
           <button type="button" class="btn btn-secondary" data-welcome-explore>Explore on my own</button>
@@ -395,7 +395,7 @@ function maybeShowCameraHint() {
   if (storageGet(KEY_HINT_CAMERA)) return;
   ensureDom();
   els.hintBody.textContent =
-    'Tip: drag the viewport to orbit the camera. Restart the full tour anytime from Help.';
+    'Drag the image to orbit the camera. The tour is available in Help.';
   els.hint.hidden = false;
   els.root.hidden = false;
 }
