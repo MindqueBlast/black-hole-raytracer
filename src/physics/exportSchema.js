@@ -1,5 +1,5 @@
 /**
- * Pure PNG sidecar metadata builder - no DOM or WebGL dependencies.
+ * Pure PNG sidecar metadata builder — no DOM or WebGL dependencies.
  */
 
 import {
