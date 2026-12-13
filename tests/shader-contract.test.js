@@ -24,7 +24,7 @@ describe('shader source contract', () => {
     assert.doesNotMatch(source, /return\s+-1\.5\s*\*\s*h2/);
   });
 
-  it('does not add a soft bias to r5', () => {
+  it('does not add a soft bias to r⁵', () => {
     assert.doesNotMatch(source, /r5\s*=\s*[^;]+\+\s*0\.0001/);
   });
 
@@ -64,7 +64,7 @@ describe('shader source contract', () => {
   });
 });
 
-describe('CPUGPU formula parity vectors', () => {
+describe('CPU↔GPU formula parity vectors', () => {
   // Tabulated expectations from the CPU acceleration / step helpers.
   // Shader contract above locks the algebraic factors; these vectors document
   // the intended numeric samples (computed independently in geodesic tests).

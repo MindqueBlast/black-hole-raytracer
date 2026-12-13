@@ -60,7 +60,7 @@ describe('segment crossing helpers', () => {
 
 describe('adaptive suggestedStep capture/escape near b_c', () => {
   for (const M of [0.5, 1, 2]) {
-    it(`M=${M}: adaptive steps classify b_c�5%`, () => {
+    it(`M=${M}: adaptive steps classify b_c±5%`, () => {
       const bc = criticalImpactParameter(M);
       const low = asymptoticRay(M, bc * 0.95, {
         launchRadius: 400 * M,
@@ -108,7 +108,7 @@ describe('mass scaling', () => {
     assert.ok(Math.abs(suggestedStep(r, M) - expected) < 1e-15);
   });
 
-  it('capture/escape outcomes match under homologous rescaling MkM', () => {
+  it('capture/escape outcomes match under homologous rescaling M→kM', () => {
     const M1 = 1;
     const k = 2;
     const M2 = k * M1;
@@ -129,9 +129,9 @@ describe('mass scaling', () => {
     assert.equal(run(M1, 1.05).outcome, run(M2, 1.05).outcome);
   });
 
-  it('acceleration scales as expected under (p,M)(k p, k M) with fixed h2/k�', () => {
-    // a = -3 M h� p / r5. If p' = k p, M' = k M, h2' = k� h2, then a' = a / k�? 
-    // r' = k r, a' = -3 (kM) (k� h2) (k p) / (k r)5 = -3 M h2 p / r5 * (k�k��k)/(k5) = a / k
+  it('acceleration scales as expected under (p,M)→(k p, k M) with fixed h2/k²', () => {
+    // a = -3 M h² p / r⁵. If p' = k p, M' = k M, h2' = k² h2, then a' = a / k²? 
+    // r' = k r, a' = -3 (kM) (k² h2) (k p) / (k r)⁵ = -3 M h2 p / r⁵ * (k·k²·k)/(k⁵) = a / k
     const M = 1;
     const k = 2;
     const p = vec3(6, 0, 0);
@@ -170,7 +170,7 @@ describe('horizon-off singularity cutoff', () => {
       fixedDt: 0.05,
     });
     assert.notEqual(result.outcome, OUTCOME.INVALID);
-    // May capture via cutoff later or exhaust - must not use horizon at rs.
+    // May capture via cutoff later or exhaust — must not use horizon at rs.
     assert.ok(
       result.outcome === OUTCOME.CAPTURED ||
         result.outcome === OUTCOME.EXHAUSTED ||
@@ -180,10 +180,10 @@ describe('horizon-off singularity cutoff', () => {
 });
 
 describe('impactParameters lambdaY', () => {
-  it('matches L_y / v_� with correct sign', () => {
+  it('matches L_y / v_∞ with correct sign', () => {
     const M = 1;
     const p = vec3(20, 0, 0);
-    const v = vec3(0, 0.2, 1); // L = pxv has L_y = p_z v_x - p_x v_z = -20
+    const v = vec3(0, 0.2, 1); // L = p×v has L_y = p_z v_x - p_x v_z = -20
     const L = cross(p, v);
     const ip = impactParameters(p, v, M);
     assert.ok(Number.isFinite(ip.lambdaY));

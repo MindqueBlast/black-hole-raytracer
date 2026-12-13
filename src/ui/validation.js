@@ -3,7 +3,7 @@ import { integrate, impactParameters, vec3 } from '../physics/geodesic.js';
 import { DEFAULT_MAX_STEPS } from '../physics/constants.js';
 
 const el=id=>document.getElementById(id);
-const fmt=x=>typeof x==='number' ? (Number.isInteger(x)&&Math.abs(x)<1e5?String(x):x.toPrecision(8)) : String(x??'-');
+const fmt=x=>typeof x==='number' ? (Number.isInteger(x)&&Math.abs(x)<1e5?String(x):x.toPrecision(8)) : String(x??'—');
 const csvCell=x=>'"'+String(x??'').replaceAll('"','""')+'"';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
@@ -14,10 +14,10 @@ export function chart(result) {
     xlabel='b / M';ylabel='Deflection (rad)';logx=logy=true;
     series=[{label:'Measured alpha',points:[...result.strongRows,...rows].map(r=>[r.bOverM,r.alpha])},{label:'4M/b',points:[...result.strongRows,...rows].map(r=>[r.bOverM,r.leading])}];
   } else if(test==='T3'){
-    xlabel='b / r?';ylabel='Outcome (0 capture, 1 escape)';
+    xlabel='b / rₛ';ylabel='Outcome (0 capture, 1 escape)';
     series=[{label:'Bisection samples',points:rows.map(r=>[r.b,r.status==='escaped'?1:0])}];reference=summary.exact;
   } else if(test==='T5'){
-    xlabel='� (step scale)';ylabel='Absolute angular error (rad)';logx=logy=true;
+    xlabel='ε (step scale)';ylabel='Absolute angular error (rad)';logx=logy=true;
     series=[{label:'Measured error',points:rows.map(r=>[r.eps,r.error])},{label:'Slope 4',points:rows.map(r=>[r.eps,rows[0].error*(r.eps/rows[0].eps)**4])}];
   } else return '';
   return svgChart({series,xlabel,ylabel,logx,logy,reference});
@@ -93,7 +93,7 @@ export function initValidation(ctx){
   const {renderer,downloadBlob}=ctx;
   const gl=renderer.getContext(), precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
   const precisionInfo={precisionBits:precision?.precision??0,rangeMin:precision?.rangeMin,rangeMax:precision?.rangeMax};
-  el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; float32 unit roundoff � 6x10?8 (spacing � 1.2x10?7).';
+  el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; float32 unit roundoff ≈ 6×10⁻⁸ (spacing ≈ 1.2×10⁻⁷).';
   const results=new Map(), buttons=[...document.querySelectorAll('[data-test]'),el('run-all-tests'),el('run-crosscheck')];
   let worker=null, queue=[];
   const status=el('validation-status'), progress=el('validation-progress');
@@ -104,10 +104,10 @@ export function initValidation(ctx){
     for(const r of results.values()){
       const wrap=document.createElement('details');wrap.open=true;
       const heading=document.createElement('summary');heading.textContent=r.test+' results';wrap.append(heading);
-      const data=document.createElement('p');data.textContent=Object.entries(r.summary).map(([k,v])=>k+': '+fmt(v)).join(' � ');wrap.append(data);
+      const data=document.createElement('p');data.textContent=Object.entries(r.summary).map(([k,v])=>k+': '+fmt(v)).join(' · ');wrap.append(data);
       const graph=chart(r);
       const graphs=graph?[graph]:[];
-      if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'� - 4M/b (rad)',logx:true,logy:true}));
+      if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'α − 4M/b (rad)',logx:true,logy:true}));
       for(let i=0;i<graphs.length;i++){
         const div=document.createElement('div');div.className='validation-chart';div.innerHTML=graphs[i];wrap.append(div);
         const btn=document.createElement('button');btn.className='btn btn-secondary';btn.textContent='Export plot SVG';btn.onclick=()=>downloadBlob(r.test+'-plot-'+(i+1)+'.svg',new Blob([graphs[i]],{type:'image/svg+xml'}));wrap.append(btn);
@@ -122,7 +122,7 @@ export function initValidation(ctx){
   function finish(message){worker?.terminate();worker=null;queue=[];busy(false);status.textContent=message;}
   function next(){
     if(!queue.length){finish('Numeric tests complete. Export results for the paper.');return;}
-    const test=queue.shift();status.textContent='Running '+test+'.';progress.value=0;
+    const test=queue.shift();status.textContent='Running '+test+'…';progress.value=0;
     worker=new Worker(new URL('../validation-worker.js',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(data.type==='progress')progress.value=data.frac;
@@ -136,7 +136,7 @@ export function initValidation(ctx){
   el('run-all-tests').onclick=()=>start(['straightness','deflection','captureThreshold','convergence']);
   el('cancel-validation').onclick=()=>finish('Cancelled. Completed results retained.');
   el('run-crosscheck').onclick=()=>{
-    busy(true);status.textContent='Reading GPU probe pixels.';
+    busy(true);status.textContent='Reading GPU probe pixels…';
     setTimeout(()=>{try{renderResult(gpuProbe(ctx));finish('GPU probe complete.');}catch(e){finish('GPU probe failed: '+e.message);}},30);
   };
   el('validation-json').onclick=()=>downloadBlob('black-hole-validation.json',new Blob([JSON.stringify({precision:precisionInfo,results:[...results.values()]},null,2)],{type:'application/json'}));

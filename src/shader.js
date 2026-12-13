@@ -60,7 +60,7 @@ export const fragmentShader = `
     return v;
   }
 
-  // Tanner Helland blackbody chromaticity (1000K-40000K), normalized to [0,1]
+  // Tanner Helland blackbody chromaticity (1000K–40000K), normalized to [0,1]
   vec3 blackbody(float temp) {
     temp = clamp(temp, 1000.0, 40000.0) / 100.0;
     vec3 color;
@@ -88,7 +88,7 @@ export const fragmentShader = `
     return clamp(color, 0.0, 255.0) / 255.0;
   }
 
-  // Cartesian Schwarzschild spatial acceleration: a = -3 M h� p / r5
+  // Cartesian Schwarzschild spatial acceleration: a = -3 M h² p / r⁵
   vec3 get_acc(vec3 p, float h2) {
     float r2 = dot(p, p);
     float r = sqrt(r2);
@@ -274,7 +274,7 @@ export const fragmentShader = `
             float x_norm = (r_disk - uDiskInner) / disk_width;
             float density = smoothstep(0.0, 0.12, x_norm) * smoothstep(1.0, 0.35, x_norm);
 
-            // Artistic emissivity swirl (presentation only); � = �(M/r3)
+            // Artistic emissivity swirl (presentation only); Ω = √(M/r³)
             float omega = sqrt(uMass / (r_disk * r_disk * r_disk));
             float phi = atan(intersect.z, intersect.x);
             float swirl = fbm(vec2(r_disk * 1.8, (phi - uTime * omega) * 4.0));

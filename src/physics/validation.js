@@ -16,7 +16,7 @@ export function traceRay({ b, M = 0.5, eps = 0.005, D = 10000,
   const h0 = x*vy-y*vx;
   const initialR = r;
   let sweep = 0, hDrift = 0, cDrift = 0, transverse = 0, steps = 0;
-  // Integral b du / sqrt(1 - b�u� + 2Mb�u3), Simpson on [0,1/r].
+  // Integral b du / sqrt(1 - b²u² + 2Mb²u³), Simpson on [0,1/r].
   const tail = (R) => {
     const z = b/R;
     const f = t => 1/Math.sqrt(1-z*z*t*t+2*M/R*z*z*t*t*t);

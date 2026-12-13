@@ -11,11 +11,11 @@ export const T_REF = 6000;
 
 /**
  * Soft singularity cutoff when the horizon test is disabled.
- * Absolute length in geometric units - does NOT scale with M.
+ * Absolute length in geometric units — does NOT scale with M.
  */
 export const SINGULARITY_CUTOFF = 0.1;
 
-/** suggestedStep: �? = clamp(STEP_COEFF * (r - STEP_HORIZON_FRAC * rs_eff), .) */
+/** suggestedStep: Δλ = clamp(STEP_COEFF * (r − STEP_HORIZON_FRAC * rs_eff), …) */
 export const STEP_COEFF = 0.075;
 export const STEP_HORIZON_FRAC = 0.95;
 export const STEP_MIN_FACTOR = 0.012;
