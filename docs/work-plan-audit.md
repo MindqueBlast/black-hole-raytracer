@@ -96,3 +96,23 @@ fix replaces that taper with a defined equivalent and introduces a documented
 display-only disk exposure (not a calibrated photometric model). The diagnostic
 maps and probe bypass this display operation. PNG and matching metadata are now
 separate download actions so the browser does not block a bundled export.
+
+### Phase 4 complete: figure assets from production
+
+Final production revision `eea32adb0298f4ebd973f08244b6eecef390a369`, Vercel READY.
+The corrected renderer and independent PNG/JSON snapshot actions were exercised
+on the live site. F1, F4-energy and F4-angular-momentum are 1381 x 799, all at
+M=1 (geometric), camera 9 r_s, inclination 32 degrees above the disk plane,
+disk 3–7.5 r_s, orbit 0, escape radius 18 r_s, max 400 steps. Time was frozen
+and identical across all three PNG sidecars. F1 and F4 have publication
+composites in PNG and SVG; raw PNGs are retained separately. F2, F3 and F5
+are vector SVGs based on the numeric data. Nothing was synthetically drawn
+in place of the shader render. The maps show subtle circular structure near
+the capture boundary rather than a dramatic brightness spike; the h-relative
+map also has a central feature where h0 is small. These images alone do not
+measure trajectory accuracy. No browser console errors were observed; the
+Three.js Clock deprecation warning is nonfatal. Browser validation records
+the precision and results, but hardware/driver identity remains unknown.
+
+The earlier pending states in the table are superseded for P2.4–P2.7,
+Phase 3 and Phase 4. Phase 1 oral mastery remains a student responsibility.

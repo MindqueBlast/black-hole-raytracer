@@ -1,0 +1,47 @@
+{
+  "modelId": "schwarzschild-cartesian-v1",
+  "appVersion": "0.1.0",
+  "physical": {
+    "mass": 1,
+    "lengthUnits": "internal geometric units; UI lengths divided by 2M",
+    "diskInnerRs": 3,
+    "diskOuterRs": 7.5,
+    "cameraDistanceRs": 9,
+    "escapeRadiusRs": 18,
+    "diskInner": 6,
+    "diskOuter": 15,
+    "dopplerEnabled": true,
+    "horizonEnabled": true,
+    "cameraDistance": 18,
+    "cameraTiltRad": 0.5585053606381855,
+    "cameraOrbitRad": 0,
+    "escapeRadius": 36,
+    "maxSteps": 400,
+    "integrator": "RK4",
+    "acceleration": "a = -3 M h^2 p / r^5 (Cartesian Schwarzschild spatial)"
+  },
+  "presentation": {
+    "time": 7.187099999994039,
+    "diagnosticMode": 2,
+    "driftRangeLog10": [
+      -12,
+      0
+    ],
+    "diagnosticExcludesDisk": true,
+    "renderScale": 1.5,
+    "resolution": {
+      "width": 1381,
+      "height": 799
+    },
+    "artisticEmissivityNoise": true,
+    "blackbodyChromaticity": "Tanner Helland 1000K-40000K",
+    "diskDisplayExposure": "1 - exp(-48 * accumulated disk RGB); visualization only",
+    "bolometricWeight": "(T_obs / T_ref)^4 with T_ref = 6000 K"
+  },
+  "notes": [
+    "Spatial Cartesian ODE; not a photon four-momentum integrator.",
+    "Disk g-factor uses circular Schwarzschild orbits; not full radiative transfer.",
+    "Camera rays use Euclidean unit directions at finite r_cam (O(M/r_cam) sky error).",
+    "CPU integrate() classifies capture/escape/exhausted only; disk hits are GPU-only."
+  ]
+}

@@ -53,11 +53,11 @@ Details, assumptions, and citations: [docs/physics.md](docs/physics.md).
 - **Themes:** System (default), Light, or Dark — preference stored in `localStorage` as `bho-theme`. Changing the theme does not alter the scientific render.
 - **Guided tour:** First visit shows a welcome modal. Use **Help** to replay. Progress keys: `bho-tour-done`, `bho-hint-camera`.
 - **Astrophysics Guide:** Educational accordion (lensing, ray marching, horizon/Doppler) lives on [`guide.html`](./guide.html) so the simulator stays compact. Open it from **Guide** in the header.
-- **Snapshot:** Downloads PNG + JSON sidecar with physical parameters.
+- **Snapshot:** Downloads a PNG; Snapshot JSON exports its matching physical parameters.
 
 ## Reproducing a snapshot
 
-**Snapshot** downloads:
+**Snapshot** and **Snapshot JSON** download respectively:
 
 1. `schwarzschild-raytrace-<timestamp>.png` — the framebuffer
 2. `schwarzschild-raytrace-<timestamp>.json` — sidecar with
