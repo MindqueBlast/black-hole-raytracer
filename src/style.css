@@ -1331,3 +1331,16 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;background:var(--ac
 .observatory-page .science-warnings{margin:var(--space-2xs) var(--space-sm);flex-shrink:0}
 .tour-spotlight{transition:none}
 @media(max-width:39.99rem){.tour-welcome-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
+/* Keep the optical viewport dimensions stable when changing diagnostics. */
+#drift-legend{position:absolute;right:var(--space-xs);bottom:var(--space-xs);width:min(320px,calc(100% - 1.5rem));margin:0;padding:var(--space-xs);border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--bg-elevated);color:var(--text-primary);pointer-events:none}
+#drift-legend .drift-scale{margin-top:0}
+#drift-legend .field-help{margin-top:var(--space-2xs)}
+.app-main{flex:none}
+@media(min-width:56rem){
+.app-main{grid-template-columns:minmax(0,1fr) minmax(285px,330px);grid-template-rows:minmax(0,1fr);height:max(620px,calc(100svh - 128px));gap:var(--space-md);padding-block:var(--space-md)}
+.viewport-panel{min-height:0}.canvas-container{aspect-ratio:auto;flex:1;min-height:180px}
+.side-rail{overflow:hidden;min-height:0}.inspector-header,.inspector-tabs{flex-shrink:0}
+.control-rail,.science-panel{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+}
+@media(min-width:64rem){.app-main{height:max(620px,calc(100svh - var(--header-h)));grid-template-columns:minmax(0,1fr) minmax(295px,340px)}}
+@media(min-width:88rem){.app-main{grid-template-columns:minmax(0,1fr) 370px}}

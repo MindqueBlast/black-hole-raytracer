@@ -425,6 +425,7 @@ function setPaused(next) {
     btnPlayPause.title = 'Play simulation';
     if (playPauseLabel) playPauseLabel.textContent = 'Play';
     if (pauseBadge) pauseBadge.hidden = false;
+    fpsCounter.textContent = '—';
   } else {
     playIcon.classList.add('hidden');
     pauseIcon.classList.remove('hidden');
@@ -562,13 +563,12 @@ function animate() {
   if (needsRender) {
     renderer.render(scene, camera);
     needsRender = false;
+    frameCount++;
   }
-
-  frameCount++;
   const time = performance.now();
   if (time >= lastFpsUpdate + 1000) {
     const fps = Math.round((frameCount * 1000) / (time - lastFpsUpdate));
-    fpsCounter.textContent = String(fps);
+    fpsCounter.textContent = isPaused ? '—' : String(fps);
     frameCount = 0;
     lastFpsUpdate = time;
   }
