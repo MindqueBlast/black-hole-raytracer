@@ -85,7 +85,7 @@
           <div class="view-toolbar"><div class="field">
                   <label for="diagnostic-mode">Render mode</label>
                   <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 — energy drift |ΔC|</option><option value="2">T4 — angular momentum drift</option></select>
-                  <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
+                  
                 </div><div class="action-row">
                   <button type="button" class="btn btn-secondary" id="btn-play-pause" title="Pause simulation">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -100,6 +100,7 @@
                 </div></div>
           <div class="canvas-container" id="canvas-container">
             <canvas id="raytracer-canvas" aria-label="Black hole ray-traced view"></canvas>
+            <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
 
             
 
