@@ -1,13 +1,21 @@
 /**
  * Cartesian Schwarzschild null-orbit integrator (spatial trajectory).
  *
- * State: position p and velocity v = dp/dλ in geometric units (G = c = 1).
- * Acceleration: a = -3 M h² p / r⁵ with launch h² = |p × v|² held fixed.
+ * State: position p and velocity v = dp/d? in geometric units (G = c = 1).
+ * Acceleration: a = -3 M h� p / r5 with launch h� = |p x v|� held fixed.
  *
- * This is not a four-momentum integrator; g_μν k^μ k^ν is not enforced.
+ * This is not a four-momentum integrator; g_�? k^� k^? is not enforced.
  */
 
-import { DEFAULT_MAX_STEPS, SINGULARITY_CUTOFF } from './model.js';
+import {
+  DEFAULT_MAX_STEPS,
+  MASS_EPSILON,
+  SINGULARITY_CUTOFF,
+  STEP_COEFF,
+  STEP_HORIZON_FRAC,
+  STEP_MAX_FACTOR,
+  STEP_MIN_FACTOR,
+} from './constants.js';
 
 export const OUTCOME = Object.freeze({
   CAPTURED: 'captured',
@@ -62,17 +70,17 @@ export function normalize(a) {
   return scale(a, 1 / L);
 }
 
-/** Instantaneous specific angular momentum squared |p × v|². */
+/** Instantaneous specific angular momentum squared |p x v|�. */
 export function angularMomentumSquared(p, v) {
   const L = cross(p, v);
   return dot(L, L);
 }
 
 /**
- * Schwarzschild Cartesian acceleration a = -3 M h² p / r⁵.
+ * Schwarzschild Cartesian acceleration a = -3 M h� p / r5.
  * @param {{x:number,y:number,z:number}} p
  * @param {number} mass
- * @param {number} h2 launch |p × v|²
+ * @param {number} h2 launch |p x v|�
  */
 export function acceleration(p, mass, h2) {
   const r2 = dot(p, p);
@@ -92,13 +100,13 @@ export function acceleration(p, mass, h2) {
 export function suggestedStep(r, mass, { horizonEnabled = true } = {}) {
   const rs = 2 * mass;
   const rsEff = horizonEnabled ? rs : 0;
-  const raw = 0.075 * (r - 0.95 * rsEff);
-  const minDt = 0.012 * Math.max(mass, 1e-6);
-  const maxDt = 0.25 * Math.max(mass, 1e-6);
+  const raw = STEP_COEFF * (r - STEP_HORIZON_FRAC * rsEff);
+  const minDt = STEP_MIN_FACTOR * Math.max(mass, MASS_EPSILON);
+  const maxDt = STEP_MAX_FACTOR * Math.max(mass, MASS_EPSILON);
   return Math.min(maxDt, Math.max(minDt, raw));
 }
 
-/** Classical RK4 step for dv/dλ = a(p), dp/dλ = v. */
+/** Classical RK4 step for dv/d? = a(p), dp/d? = v. */
 export function rk4Step(p, v, mass, h2, dt) {
   const a1 = acceleration(p, mass, h2);
   const p2 = add(p, scale(v, 0.5 * dt));
@@ -130,7 +138,7 @@ export function rk4Step(p, v, mass, h2, dt) {
 
 /**
  * Asymptotic speed squared from the Cartesian energy of the ODE:
- * E_cart = |v|²/2 - M h² / r³  ⇒  v_∞² = |v|² - 2 M h² / r³.
+ * E_cart = |v|�/2 - M h� / r3  ?  v_�� = |v|� - 2 M h� / r3.
  */
 export function asymptoticSpeedSquared(p, v, mass, h2) {
   const r = length(p);
@@ -139,8 +147,8 @@ export function asymptoticSpeedSquared(p, v, mass, h2) {
 }
 
 /**
- * Impact parameter of the orbit shape: b = h / v_∞.
- * Signed axial impact about +y: λ = L_y / v_∞.
+ * Impact parameter of the orbit shape: b = h / v_�.
+ * Signed axial impact about +y: ? = L_y / v_�.
  */
 export function impactParameters(p, v, mass) {
   const L = cross(p, v);
@@ -160,13 +168,13 @@ export function impactParameters(p, v, mass) {
   };
 }
 
-/** Critical impact parameter b_c = 3 √3 M. */
+/** Critical impact parameter b_c = 3 �3 M. */
 export function criticalImpactParameter(mass) {
   return 3 * Math.sqrt(3) * mass;
 }
 
 /**
- * Segment parameter t ∈ [0,1] where |p(t)| = radius for a linear mix of endpoints.
+ * Segment parameter t ? [0,1] where |p(t)| = radius for a linear mix of endpoints.
  * Returns the smallest root in [0,1], or null.
  */
 export function radiusCrossingParameter(p0, p1, radius) {
@@ -384,8 +392,8 @@ export function integrate({
 }
 
 /**
- * Launch a ray from far along +x with impact parameter b in the x–z plane
- * (miss distance along +z), unit speed toward −x.
+ * Launch a ray from far along +x with impact parameter b in the x-z plane
+ * (miss distance along +z), unit speed toward -x.
  */
 export function asymptoticRay(mass, b, {
   launchRadius = 200 * mass,
@@ -398,8 +406,8 @@ export function asymptoticRay(mass, b, {
 
 /**
  * Asymptotic deflection for an escaped equatorial ray.
- * δ is the angle between the initial and final velocity directions
- * (straight line ⇒ 0). Uses velocity asymptotes, not path winding.
+ * � is the angle between the initial and final velocity directions
+ * (straight line ? 0). Uses velocity asymptotes, not path winding.
  */
 export function measureDeflection(mass, b, options = {}) {
   const ray = asymptoticRay(mass, b, options);
@@ -420,7 +428,7 @@ export function measureDeflection(mass, b, options = {}) {
   return { ...result, deflection };
 }
 
-/** Bodenner–Will second-order weak deflection for impact parameter b. */
+/** Bodenner-Will second-order weak deflection for impact parameter b. */
 export function weakDeflectionSeries(mass, b) {
   const x = mass / b;
   return 4 * x + (15 * Math.PI) / 4 * x * x;

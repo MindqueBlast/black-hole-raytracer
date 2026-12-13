@@ -7,6 +7,10 @@ export const vertexShader = `
 `;
 
 export const fragmentShader = `
+  precision highp float;
+  uniform int uDiagnostic;
+  uniform vec3 uProbePosition;
+  uniform vec3 uProbeVelocity;
   uniform vec2 uResolution;
   uniform float uTime;
   uniform float uMass;
@@ -56,7 +60,7 @@ export const fragmentShader = `
     return v;
   }
 
-  // Tanner Helland blackbody chromaticity (1000K–40000K), normalized to [0,1]
+  // Tanner Helland blackbody chromaticity (1000K-40000K), normalized to [0,1]
   vec3 blackbody(float temp) {
     temp = clamp(temp, 1000.0, 40000.0) / 100.0;
     vec3 color;
@@ -84,7 +88,7 @@ export const fragmentShader = `
     return clamp(color, 0.0, 255.0) / 255.0;
   }
 
-  // Cartesian Schwarzschild spatial acceleration: a = -3 M h² p / r⁵
+  // Cartesian Schwarzschild spatial acceleration: a = -3 M h� p / r5
   vec3 get_acc(vec3 p, float h2) {
     float r2 = dot(p, p);
     float r = sqrt(r2);
@@ -164,7 +168,12 @@ export const fragmentShader = `
 
     vec3 p = camPos;
     vec3 dir = rayDir;
-    float h2 = dot(cross(p, dir), cross(p, dir));
+    if (uDiagnostic == 3) { p = uProbePosition; dir = uProbeVelocity; }
+    vec3 launchL = cross(p, dir);
+    float h2 = dot(launchL, launchL);
+    float h0 = sqrt(h2);
+    float C0 = 0.5*dot(dir,dir) - uMass*h2/pow(length(p),3.0);
+    float hDrift = 0.0, cDrift = 0.0;
 
     vec3 accum_color = vec3(0.0);
     float transmission = 1.0;
@@ -188,6 +197,10 @@ export const fragmentShader = `
       vec3 p_prev = p;
       rk4_step(p, dir, h2, dt);
       float r_next = length(p);
+      if (uDiagnostic != 0) {
+        if (h0 > 0.0) hDrift = max(hDrift,abs(length(cross(p,dir))-h0)/h0);
+        cDrift = max(cDrift,abs(0.5*dot(dir,dir)-uMass*h2/pow(r_next,3.0)-C0));
+      }
 
       float t_horizon = -1.0;
       if (uHorizonEnabled && length(p_prev) > rs && r_next <= rs) {
@@ -210,6 +223,7 @@ export const fragmentShader = `
         }
       }
 
+      if (uDiagnostic != 0) t_disk = -1.0;
       // Horizon wins over disk/escape on the same segment.
       if (t_horizon >= 0.0 &&
           (t_escape < 0.0 || t_horizon <= t_escape) &&
@@ -260,7 +274,7 @@ export const fragmentShader = `
             float x_norm = (r_disk - uDiskInner) / disk_width;
             float density = smoothstep(0.0, 0.12, x_norm) * smoothstep(1.0, 0.35, x_norm);
 
-            // Artistic emissivity swirl (presentation only); Ω = √(M/r³)
+            // Artistic emissivity swirl (presentation only); � = �(M/r3)
             float omega = sqrt(uMass / (r_disk * r_disk * r_disk));
             float phi = atan(intersect.z, intersect.x);
             float swirl = fbm(vec2(r_disk * 1.8, (phi - uTime * omega) * 4.0));
@@ -292,6 +306,21 @@ export const fragmentShader = `
       outcome = RAY_EXHAUSTED;
     }
 
+    if (uDiagnostic == 3) {
+      float angle = (atan(dir.y,dir.x)+3.141592653589793)/6.283185307179586;
+      float code = floor(clamp(angle,0.0,1.0)*65535.0+0.5);
+      gl_FragColor = vec4(floor(code/256.0),mod(code,256.0),float(outcome),
+        floor(clamp((log(max(cDrift,1e-12))/log(10.0)+12.0)/12.0,0.0,1.0)*255.0+0.5))/255.0;
+      return;
+    }
+    if (uDiagnostic == 1 || uDiagnostic == 2) {
+      float drift = uDiagnostic == 1 ? cDrift : hDrift;
+      float t=clamp((log(max(drift,1e-12))/log(10.0)+12.0)/12.0,0.0,1.0);
+      vec3 color=t<0.5 ? mix(vec3(0.02,0.04,0.15),vec3(0.08,0.55,0.66),2.0*t)
+        : mix(vec3(0.08,0.55,0.66),vec3(1.0,0.98,0.65),2.0*t-1.0);
+      gl_FragColor=vec4(color,1.0);
+      return;
+    }
     if (outcome == RAY_ESCAPED && transmission > 0.0) {
       accum_color += transmission * get_starfield(escape_dir);
     } else if (outcome == RAY_EXHAUSTED && transmission > 0.0) {

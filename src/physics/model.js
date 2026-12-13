@@ -4,11 +4,17 @@ export const MODEL_ID = 'schwarzschild-cartesian-v1';
 /** Application version recorded in sidecars (keep in sync with package.json). */
 export const APP_VERSION = '0.1.0';
 
-/** Default RK4 step budget for camera rays (matches the GPU shader). */
-export const DEFAULT_MAX_STEPS = 400;
-
-/** Color-scale reference temperature for bolometric weighting (K). */
-export const T_REF = 6000;
-
-/** Soft singularity cutoff used when the horizon test is disabled. */
-export const SINGULARITY_CUTOFF = 0.1;
+export {
+  DEFAULT_MAX_STEPS,
+  T_REF,
+  SINGULARITY_CUTOFF,
+  STEP_COEFF,
+  STEP_HORIZON_FRAC,
+  STEP_MIN_FACTOR,
+  STEP_MAX_FACTOR,
+  MASS_EPSILON,
+  ACCELERATION_LABEL,
+  VALIDATED_CAM_OVER_M,
+  MASS_SLIDER_MIN,
+  MASS_SLIDER_MAX,
+} from './constants.js';

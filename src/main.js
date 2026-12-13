@@ -1,7 +1,16 @@
 import * as THREE from 'three';
 import { vertexShader, fragmentShader } from './shader.js';
 import { clampScene } from './physics/disk.js';
-import { MODEL_ID, APP_VERSION, DEFAULT_MAX_STEPS } from './physics/model.js';
+import {
+  MODEL_ID,
+  DEFAULT_MAX_STEPS,
+  MASS_SLIDER_MAX,
+  MASS_SLIDER_MIN,
+  VALIDATED_CAM_OVER_M,
+} from './physics/model.js';
+import { buildExportMetadata } from './physics/exportSchema.js';
+import { initValidation } from './ui/validation.js';
+import { criticalImpactParameter } from './physics/geodesic.js';
 import { initTheme } from './ui/theme.js';
 import { initTour } from './ui/tour.js';
 import { showToast } from './ui/toast.js';
@@ -51,11 +60,13 @@ const infoHorizon = document.getElementById('info-horizon');
 const infoRs = document.getElementById('info-rs');
 const infoRph = document.getElementById('info-rph');
 const infoRisco = document.getElementById('info-risco');
+const infoBc = document.getElementById('info-bc');
 const infoEscape = document.getElementById('info-escape');
 const infoResolution = document.getElementById('info-resolution');
 const infoScale = document.getElementById('info-scale');
 const infoMaxSteps = document.getElementById('info-max-steps');
 const infoModelId = document.getElementById('info-model-id');
+const scienceWarnings = document.getElementById('science-warnings');
 
 let isPaused = false;
 let needsRender = true;
@@ -84,12 +95,17 @@ const renderer = new THREE.WebGLRenderer({
 
 const initialScene = clampScene({
   mass: parseFloat(sliderMass.value),
-  diskInner: parseFloat(sliderDiskInner.value),
-  diskOuter: parseFloat(sliderDiskOuter.value),
-  cameraDist: 16,
+  diskInner: parseFloat(sliderDiskInner.value) * 2 * parseFloat(sliderMass.value),
+  diskOuter: parseFloat(sliderDiskOuter.value) * 2 * parseFloat(sliderMass.value),
+  cameraDist: 16 * parseFloat(sliderMass.value),
+  minCameraFloor: 16 * parseFloat(sliderMass.value),
+  minEscapeFloor: 30 * parseFloat(sliderMass.value),
 });
 
 const uniforms = {
+  uDiagnostic: { value: 0 },
+  uProbePosition: { value: new THREE.Vector3() },
+  uProbeVelocity: { value: new THREE.Vector3() },
   uResolution: { value: new THREE.Vector2() },
   uTime: { value: 0.0 },
   uMass: { value: initialScene.mass },
@@ -127,7 +143,7 @@ function resizeCanvas() {
   canvas.style.height = `${height}px`;
   uniforms.uResolution.value.set(scaledWidth, scaledHeight);
   if (infoResolution) {
-    infoResolution.textContent = `${scaledWidth} × ${scaledHeight}`;
+    infoResolution.textContent = `${scaledWidth} x ${scaledHeight}`;
   }
   if (infoScale) infoScale.textContent = String(renderScale);
   markDirty();
@@ -135,11 +151,11 @@ function resizeCanvas() {
 
 function syncControlsFromScene(sceneState) {
   sliderMass.value = String(sceneState.mass);
-  sliderDiskInner.value = String(sceneState.diskInner);
-  sliderDiskOuter.value = String(sceneState.diskOuter);
+  sliderDiskInner.value = String(sceneState.diskInner / (2 * sceneState.mass));
+  sliderDiskOuter.value = String(sceneState.diskOuter / (2 * sceneState.mass));
   if (inputMass) inputMass.value = sceneState.mass.toFixed(2);
-  if (inputDiskInner) inputDiskInner.value = sceneState.diskInner.toFixed(1);
-  if (inputDiskOuter) inputDiskOuter.value = sceneState.diskOuter.toFixed(1);
+  if (inputDiskInner) inputDiskInner.value = (sceneState.diskInner / (2 * sceneState.mass)).toFixed(1);
+  if (inputDiskOuter) inputDiskOuter.value = (sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1);
 }
 
 function updateHudValues() {
@@ -150,21 +166,24 @@ function updateHudValues() {
 
   const sceneState = clampScene({
     mass,
-    diskInner: inner,
-    diskOuter: outer,
-    cameraDist: uniforms.uCameraDist.value,
+    diskInner: inner * 2 * mass,
+    diskOuter: outer * 2 * mass,
+    cameraDist: 16 * mass,
+    minCameraFloor: 16 * mass,
+    minGap: 0.2 * mass,
+    minEscapeFloor: 30 * mass,
   });
 
   if (
-    Math.abs(sceneState.diskInner - inner) > 1e-6 ||
-    Math.abs(sceneState.diskOuter - outer) > 1e-6 ||
+    Math.abs(sceneState.diskInner / (2 * mass) - inner) > 1e-6 ||
+    Math.abs(sceneState.diskOuter / (2 * mass) - outer) > 1e-6 ||
     Math.abs(sceneState.mass - mass) > 1e-6
   ) {
     syncControlsFromScene(sceneState);
   }
 
-  const tiltLabel = `${tilt}°`;
-  const diskLabel = `${sceneState.diskInner.toFixed(1)} – ${sceneState.diskOuter.toFixed(1)}`;
+  const tiltLabel = `${tilt}�`;
+  const diskLabel = `${(sceneState.diskInner / (2 * sceneState.mass)).toFixed(1)} - ${(sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1)}`;
   const rs = 2.0 * sceneState.mass;
   const rph = 3.0 * sceneState.mass;
   const risco = 6.0 * sceneState.mass;
@@ -174,20 +193,25 @@ function updateHudValues() {
   if (valTilt) valTilt.textContent = tiltLabel;
   if (inputTilt) inputTilt.value = String(tilt);
 
-  rsDisplay.textContent = rs.toFixed(2);
-  rpDisplay.textContent = rph.toFixed(2);
+  rsDisplay.textContent = (1).toFixed(2);
+  rpDisplay.textContent = (rph / rs).toFixed(2);
 
   if (infoDisk) {
-    infoDisk.textContent = `${sceneState.diskInner.toFixed(1)} / ${sceneState.diskOuter.toFixed(1)}`;
+    infoDisk.textContent = `${(sceneState.diskInner / (2 * sceneState.mass)).toFixed(1)} / ${(sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1)}`;
   }
-  if (infoRs) infoRs.textContent = rs.toFixed(2);
-  if (infoRph) infoRph.textContent = rph.toFixed(2);
-  if (infoRisco) infoRisco.textContent = risco.toFixed(2);
-  if (infoEscape) infoEscape.textContent = sceneState.escapeRadius.toFixed(1);
-  if (infoCamDist) infoCamDist.textContent = sceneState.cameraDist.toFixed(1);
+  if (infoRs) infoRs.textContent = (1).toFixed(2);
+  if (infoRph) infoRph.textContent = (rph / rs).toFixed(2);
+  if (infoRisco) infoRisco.textContent = (risco / rs).toFixed(2);
+  if (infoBc) {
+    infoBc.textContent = (criticalImpactParameter(sceneState.mass) / rs).toFixed(3);
+  }
+  if (infoEscape) infoEscape.textContent = (sceneState.escapeRadius / rs).toFixed(1);
+  if (infoCamDist) infoCamDist.textContent = (sceneState.cameraDist / rs).toFixed(1);
   if (infoCamOrbit) infoCamOrbit.textContent = `${camOrbit.toFixed(2)} rad`;
   if (infoDoppler) infoDoppler.textContent = toggleDoppler.checked ? 'on' : 'off';
   if (infoHorizon) infoHorizon.textContent = toggleHorizonOff.checked ? 'off' : 'on';
+
+  updateScienceWarnings(sceneState);
 
   uniforms.uMass.value = sceneState.mass;
   uniforms.uDiskInner.value = sceneState.diskInner;
@@ -277,7 +301,7 @@ function syncTiltReadout() {
   const tiltDeg = Math.round(THREE.MathUtils.radToDeg(camTilt));
   sliderTilt.value = String(tiltDeg);
   if (inputTilt) inputTilt.value = String(tiltDeg);
-  if (valTilt) valTilt.textContent = `${tiltDeg}°`;
+  if (valTilt) valTilt.textContent = `${tiltDeg}�`;
   if (infoCamOrbit) infoCamOrbit.textContent = `${camOrbit.toFixed(2)} rad`;
 }
 
@@ -355,22 +379,22 @@ function applyPreset(name) {
 
   if (name === 'reference') {
     sliderMass.value = '1.0';
-    sliderDiskInner.value = '6.0';
-    sliderDiskOuter.value = '15.0';
+    sliderDiskInner.value = '3.0';
+    sliderDiskOuter.value = '7.5';
     sliderTilt.value = '8';
     toggleDoppler.checked = true;
     toggleHorizonOff.checked = false;
   } else if (name === 'inclined') {
     sliderMass.value = '1.0';
-    sliderDiskInner.value = '6.0';
-    sliderDiskOuter.value = '15.0';
+    sliderDiskInner.value = '3.0';
+    sliderDiskOuter.value = '7.5';
     sliderTilt.value = '32';
     toggleDoppler.checked = true;
     toggleHorizonOff.checked = false;
   } else if (name === 'horizon-off') {
     sliderMass.value = '1.0';
-    sliderDiskInner.value = '6.0';
-    sliderDiskOuter.value = '15.0';
+    sliderDiskInner.value = '3.0';
+    sliderDiskOuter.value = '7.5';
     sliderTilt.value = '12';
     toggleDoppler.checked = true;
     toggleHorizonOff.checked = true;
@@ -419,41 +443,56 @@ btnReset.addEventListener('click', () => {
   applyPreset(activePreset);
 });
 
-function buildExportMetadata() {
-  return {
-    modelId: MODEL_ID,
-    appVersion: APP_VERSION,
-    physical: {
-      mass: uniforms.uMass.value,
-      diskInner: uniforms.uDiskInner.value,
-      diskOuter: uniforms.uDiskOuter.value,
-      dopplerEnabled: uniforms.uDopplerEnabled.value,
-      horizonEnabled: uniforms.uHorizonEnabled.value,
-      cameraDistance: uniforms.uCameraDist.value,
-      cameraTiltRad: uniforms.uCameraTilt.value,
-      cameraOrbitRad: uniforms.uCameraOrbit.value,
-      escapeRadius: uniforms.uEscapeRadius.value,
-      maxSteps: DEFAULT_MAX_STEPS,
-      integrator: 'RK4',
-      acceleration: 'a = -3 M h^2 r_hat / r^4 (Cartesian Schwarzschild spatial)',
+function updateScienceWarnings(sceneState) {
+  if (!scienceWarnings) return;
+  const warnings = [];
+  if (toggleHorizonOff.checked) {
+    warnings.push(
+      'Horizon cutoff is off - capture uses an absolute singularity cutoff (0.1), not a different spacetime.'
+    );
+  }
+  if (sceneState.cameraDist < VALIDATED_CAM_OVER_M * sceneState.mass) {
+    warnings.push(
+      `Camera is closer than ${VALIDATED_CAM_OVER_M}M - Euclidean sky directions have larger O(M/r_cam) error.`
+    );
+  }
+  if (
+    sceneState.mass <= MASS_SLIDER_MIN + 1e-9 ||
+    sceneState.mass >= MASS_SLIDER_MAX - 1e-9
+  ) {
+    warnings.push('Mass is at a UI slider extreme; treat results as exploratory.');
+  }
+
+  if (warnings.length === 0) {
+    scienceWarnings.hidden = true;
+    scienceWarnings.textContent = '';
+    return;
+  }
+  scienceWarnings.hidden = false;
+  scienceWarnings.innerHTML = warnings
+    .map((w) => `<p class="science-warning">${w}</p>`)
+    .join('');
+}
+
+function currentExportMetadata() {
+  return buildExportMetadata({
+    mass: uniforms.uMass.value,
+    diskInner: uniforms.uDiskInner.value,
+    diskOuter: uniforms.uDiskOuter.value,
+    dopplerEnabled: uniforms.uDopplerEnabled.value,
+    horizonEnabled: uniforms.uHorizonEnabled.value,
+    cameraDistance: uniforms.uCameraDist.value,
+    cameraTiltRad: uniforms.uCameraTilt.value,
+    cameraOrbitRad: uniforms.uCameraOrbit.value,
+    escapeRadius: uniforms.uEscapeRadius.value,
+    diagnosticMode: uniforms.uDiagnostic.value,
+    time: uniforms.uTime.value,
+    renderScale,
+    resolution: {
+      width: uniforms.uResolution.value.x,
+      height: uniforms.uResolution.value.y,
     },
-    presentation: {
-      time: uniforms.uTime.value,
-      renderScale,
-      resolution: {
-        width: uniforms.uResolution.value.x,
-        height: uniforms.uResolution.value.y,
-      },
-      artisticEmissivityNoise: true,
-      blackbodyChromaticity: 'Tanner Helland 1000K-40000K',
-      bolometricWeight: '(T_obs / T_ref)^4 with T_ref = 6000 K',
-    },
-    notes: [
-      'Spatial Cartesian ODE; not a photon four-momentum integrator.',
-      'Disk g-factor uses circular Schwarzschild orbits; not full radiative transfer.',
-      'Camera rays use Euclidean unit directions at finite r_cam (O(M/r_cam) sky error).',
-    ],
-  };
+  });
 }
 
 function downloadBlob(filename, blob) {
@@ -482,7 +521,7 @@ btnExport.addEventListener('click', () => {
     pngLink.click();
     document.body.removeChild(pngLink);
 
-    const meta = buildExportMetadata();
+    const meta = currentExportMetadata();
     downloadBlob(
       `${base}.json`,
       new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' })
@@ -499,6 +538,13 @@ btnExport.addEventListener('click', () => {
 if (infoModelId) infoModelId.textContent = MODEL_ID;
 if (infoMaxSteps) infoMaxSteps.textContent = String(DEFAULT_MAX_STEPS);
 
+const diagnosticMode = document.getElementById('diagnostic-mode');
+diagnosticMode.addEventListener('change', () => {
+  uniforms.uDiagnostic.value = Number(diagnosticMode.value);
+  document.getElementById('drift-legend').hidden = uniforms.uDiagnostic.value === 0;
+  markDirty();
+});
+initValidation({renderer, scene, camera, uniforms, markDirty, downloadBlob});
 initTheme();
 initTour({ helpButton: btnHelp });
 
