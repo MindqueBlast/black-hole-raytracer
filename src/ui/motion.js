@@ -13,6 +13,22 @@ export function motion(element, frames, options = {}) {
   });
 }
 export function initMotion() {
+  // Same-origin page links receive an exit transition; hashes retain native scrolling.
+  // Respect new-tab modifiers, downloads, and users who prefer reduced motion.
+  let navigating=false;
+  document.addEventListener('click',event=>{
+    const link=event.target.closest?.('a[href]');
+    if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.download||link.target&&link.target!=='_self'||reduced())return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin||url.pathname===location.pathname||!['/','/guide.html'].includes(url.pathname))return;
+    event.preventDefault();
+    if(navigating)return;
+    navigating=true;
+    document.documentElement.classList.add('page-leaving');
+    setTimeout(()=>location.assign(url.href),180);
+  });
+  window.addEventListener('pageshow',()=>{navigating=false;document.documentElement.classList.remove('page-leaving')});
+
   const viewport = document.querySelector('#canvas-container');
   const canvas = document.querySelector('#raytracer-canvas');
   const mode = document.querySelector('#diagnostic-mode');
