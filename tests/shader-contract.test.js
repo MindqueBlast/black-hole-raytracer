@@ -77,3 +77,9 @@ describe('CPU↔GPU formula parity vectors', () => {
     assert.equal(DEFAULT_MAX_STEPS, 400);
   });
 });
+
+it('disk density avoids undefined reversed smoothstep, exposure is display-only', () => {
+  const source = readFileSync(shaderPath, 'utf8');
+  assert.ok(!source.includes('smoothstep(1.0, 0.35'));
+  assert.ok(source.includes('exp(-48.0 * accum_color)'));
+});

@@ -505,34 +505,27 @@ function downloadBlob(filename, blob) {
   URL.revokeObjectURL(link.href);
 }
 
+let lastSnapshot = null;
 btnExport.addEventListener('click', () => {
   try {
     renderer.render(scene, camera);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const base = `schwarzschild-raytrace-${timestamp}`;
-    const dataURL = canvas.toDataURL('image/png');
-    if (!dataURL || !dataURL.startsWith('data:image/png')) {
-      throw new Error('PNG encode failed');
-    }
-    const pngLink = document.createElement('a');
-    pngLink.download = `${base}.png`;
-    pngLink.href = dataURL;
-    document.body.appendChild(pngLink);
-    pngLink.click();
-    document.body.removeChild(pngLink);
-
-    const meta = currentExportMetadata();
-    downloadBlob(
-      `${base}.json`,
-      new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' })
-    );
-    showToast('Snapshot PNG and JSON sidecar downloaded.', { tone: 'success' });
+    const base = 'schwarzschild-raytrace-' + timestamp;
+    lastSnapshot = { base, meta: currentExportMetadata() };
+    canvas.toBlob(blob => {
+      if (!blob) { showToast('PNG encode failed.', { tone: 'danger' }); return; }
+      downloadBlob(base + '.png', blob);
+      showToast('Snapshot PNG requested. Use Snapshot JSON for its matching metadata.', { tone: 'success' });
+    }, 'image/png');
   } catch (err) {
     console.error(err);
-    showToast('Export failed. Try again or use a different browser.', {
-      tone: 'danger',
-    });
+    showToast('Snapshot failed.', { tone: 'danger' });
   }
+});
+document.getElementById('btn-export-metadata').addEventListener('click', () => {
+  if (!lastSnapshot) { showToast('Take a PNG snapshot first.', {tone:'danger'}); return; }
+  downloadBlob(lastSnapshot.base + '.json', new Blob([JSON.stringify(lastSnapshot.meta,null,2)], {type:'application/json'}));
+  showToast('Matching snapshot metadata requested.', {tone:'success'});
 });
 
 if (infoModelId) infoModelId.textContent = MODEL_ID;
