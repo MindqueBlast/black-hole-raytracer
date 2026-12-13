@@ -13,6 +13,7 @@ import { initValidation } from './ui/validation.js';
 import { criticalImpactParameter } from './physics/geodesic.js';
 import { initTheme } from './ui/theme.js';
 import { initTour } from './ui/tour.js';
+import { initWorkbench } from './ui/workbench.js';
 import { showToast } from './ui/toast.js';
 import './style.css';
 
@@ -539,10 +540,12 @@ diagnosticMode.addEventListener('change', () => {
 });
 initValidation({renderer, scene, camera, uniforms, markDirty, downloadBlob});
 initTheme();
+initWorkbench();
 initTour({ helpButton: btnHelp });
 
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeCanvas).observe(container);
 applyPreset('reference');
 
 function animate() {

@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body>
+  <body class="observatory-page">
     <div id="app" class="app-shell">
       <header class="app-header">
         <div class="brand">
@@ -35,11 +35,12 @@
             </svg>
           </div>
           <div class="brand-text">
-            <p class="brand-title">BLACK HOLE OBSERVATORY</p>
-            <p class="brand-subtitle">Schwarzschild Relativistic Ray Tracing</p>
+            <p class="brand-title">Black Hole Observatory</p>
+            <p class="brand-subtitle">Schwarzschild ray tracing</p>
           </div>
         </div>
 
+        <nav class="workspace-nav" aria-label="Workspace"><a class="workspace-link" href="#observe">Observe</a><a class="workspace-link" href="#research-lab">Research lab</a></nav>
         <div class="header-actions">
           <div class="theme-switch" role="group" aria-label="Color theme" data-tour="theme">
             <button type="button" class="theme-btn" data-theme-option="system" aria-pressed="false" title="System theme">
@@ -74,42 +75,64 @@
         </div>
       </header>
 
-      <main class="app-main">
-        <section class="viewport-panel" data-tour="viewport">
+      <main class="app-main" id="observe">
+        <section class="viewport-panel" data-tour="viewport" aria-label="Observation viewport">
+          <div class="view-heading"><div><h1>Observe spacetime</h1><p>Backward ray tracing in the Schwarzschild metric</p></div><div class="view-heading-actions"><div class="viewport-presets" data-tour="presets">
+              <button type="button" class="preset-btn active" id="preset-reference">Reference</button>
+              <button type="button" class="preset-btn" id="preset-inclined">Inclined</button>
+              <button type="button" class="preset-btn" id="preset-horizon-off">Horizon off</button>
+            </div></div></div>
+          <div class="view-toolbar"><div class="field">
+                  <label for="diagnostic-mode">Render mode</label>
+                  <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 — energy drift |ΔC|</option><option value="2">T4 — angular momentum drift</option></select>
+                  <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
+                </div><div class="action-row">
+                  <button type="button" class="btn btn-secondary" id="btn-play-pause" title="Pause simulation">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3" id="play-icon" class="hidden" />
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" id="pause-icon" />
+                    </svg>
+                    <span id="play-pause-label">Pause</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btn-reset" title="Reset view">
+                    Reset
+                  </button>
+                </div></div>
           <div class="canvas-container" id="canvas-container">
             <canvas id="raytracer-canvas" aria-label="Black hole ray-traced view"></canvas>
 
-            <div class="viewport-hud">
+            
+
+            
+
+            
+          </div>
+          <div class="view-caption"><span>Drag to orbit · change inclination in Scene</span><span>Spatial null rays · RK4</span></div>
+          <div class="viewport-hud">
               <div class="hud-chip">
                 <span class="hud-label">Render FPS</span>
                 <span class="hud-value font-mono" id="fps-counter">—</span>
               </div>
               <div class="hud-chip">
                 <span class="hud-label">Horizon / r<sub>s</sub></span>
-                <span class="hud-value font-mono text-amber" id="rs-display">2.00</span>
+                <span class="hud-value font-mono text-amber" id="rs-display">1.00</span>
               </div>
               <div class="hud-chip">
                 <span class="hud-label">Photon sphere / r<sub>s</sub></span>
-                <span class="hud-value font-mono text-accent" id="rp-display">3.00</span>
+                <span class="hud-value font-mono text-accent" id="rp-display">1.50</span>
               </div>
               <div class="hud-chip hud-pause" id="pause-badge" hidden>
                 <span class="hud-label">Status</span>
                 <span class="hud-value font-mono">Paused</span>
               </div>
             </div>
-
-            <div class="viewport-presets" data-tour="presets">
-              <button type="button" class="preset-btn active" id="preset-reference">Reference</button>
-              <button type="button" class="preset-btn" id="preset-inclined">Inclined</button>
-              <button type="button" class="preset-btn" id="preset-horizon-off">Horizon off</button>
-            </div>
-
-            <p class="viewport-hint">Drag to orbit · scroll panel for controls</p>
-          </div>
         </section>
 
-        <aside class="side-rail">
-          <section class="control-rail" aria-label="Simulation controls">
+        <aside class="side-rail" aria-label="Instrument controls">
+          <div class="inspector-header"><h2>Instrument</h2><p>Scene settings and numerical readouts</p></div>
+          <div class="inspector-tabs" role="tablist" aria-label="Instrument panel"><button type="button" role="tab" id="tab-scene" aria-controls="scene-panel" aria-selected="true" tabindex="0">Scene</button><button type="button" role="tab" id="tab-science" aria-controls="science-panel" aria-selected="false" tabindex="-1">Science</button></div>
+          <div class="science-warnings" id="science-warnings" hidden></div>
+          <section class="control-rail" id="scene-panel" role="tabpanel" aria-labelledby="tab-scene">
             <details class="control-group" open data-tour="control-mass">
               <summary>Black hole</summary>
               <div class="control-body">
@@ -117,7 +140,7 @@
                   <div class="field-head">
                     <label for="slider-mass">Mass M</label>
                     <div class="field-value">
-                      <input type="number" id="input-mass" class="num-input font-mono" min="0.1" max="2.5" step="0.05" value="1.0" />
+                      <input type="number" aria-label="Mass M numeric value" id="input-mass" class="num-input font-mono" min="0.1" max="2.5" step="0.05" value="1.0" />
                       <span class="unit">geom.</span>
                     </div>
                   </div>
@@ -134,7 +157,7 @@
                   <div class="field-head">
                     <label for="slider-tilt">Inclination</label>
                     <div class="field-value">
-                      <input type="number" id="input-tilt" class="num-input font-mono" min="-85" max="85" step="1" value="8" />
+                      <input type="number" aria-label="Inclination numeric value" id="input-tilt" class="num-input font-mono" min="-85" max="85" step="1" value="8" />
                       <span class="unit">°</span>
                     </div>
                   </div>
@@ -143,7 +166,7 @@
                 </div>
                 <div class="stat-row">
                   <span>Camera distance / r<sub>s</sub></span>
-                  <span class="font-mono" id="info-cam-dist">18.0</span>
+                  <span class="font-mono" id="info-cam-dist">9.0</span>
                 </div>
                 <div class="stat-row">
                   <span>Orbit angle</span>
@@ -159,7 +182,7 @@
                   <div class="field-head">
                     <label for="slider-disk-inner">Inner radius / r<sub>s</sub></label>
                     <div class="field-value">
-                      <input type="number" id="input-disk-inner" class="num-input font-mono" min="3" max="12" step="0.1" value="3.0" />
+                      <input type="number" aria-label="Inner disk radius numeric value" id="input-disk-inner" class="num-input font-mono" min="3" max="12" step="0.1" value="3.0" />
                     </div>
                   </div>
                   <input type="range" id="slider-disk-inner" min="3" max="12" step="0.1" value="3.0" />
@@ -168,7 +191,7 @@
                   <div class="field-head">
                     <label for="slider-disk-outer">Outer radius / r<sub>s</sub></label>
                     <div class="field-value">
-                      <input type="number" id="input-disk-outer" class="num-input font-mono" min="7.5" max="50" step="0.1" value="7.5" />
+                      <input type="number" aria-label="Outer disk radius numeric value" id="input-disk-outer" class="num-input font-mono" min="7.5" max="50" step="0.1" value="7.5" />
                     </div>
                   </div>
                   <input type="range" id="slider-disk-outer" min="7.5" max="50" step="0.1" value="7.5" />
@@ -188,7 +211,7 @@
             </details>
 
             <details class="control-group" open>
-              <summary>Rendering</summary>
+              <summary>Sampling resolution</summary>
               <div class="control-body">
                 <div class="field">
                   <span class="field-label" id="label-resolution">Resolution scale</span>
@@ -199,28 +222,13 @@
                     <button type="button" class="res-btn" data-scale="1.5">Ultra</button>
                   </div>
                 </div>
-                <div class="field">
-                  <label for="diagnostic-mode">View / T4 conservation map</label>
-                  <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 — energy drift |ΔC|</option><option value="2">T4 — relative angular momentum drift</option></select>
-                  <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
-                </div>
-                <div class="action-row">
-                  <button type="button" class="btn btn-secondary" id="btn-play-pause" title="Pause simulation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <polygon points="5 3 19 12 5 21 5 3" id="play-icon" class="hidden" />
-                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" id="pause-icon" />
-                    </svg>
-                    <span id="play-pause-label">Pause</span>
-                  </button>
-                  <button type="button" class="btn btn-secondary" id="btn-reset" title="Reset view">
-                    Reset
-                  </button>
-                </div>
+                
+                
               </div>
             </details>
           </section>
 
-          <section class="science-panel" data-tour="science-panel" aria-label="Scientific information">
+          <section class="science-panel" id="science-panel" data-tour="science-panel" role="tabpanel" aria-labelledby="tab-science" hidden>
             <header class="panel-head">
               <h2>Science</h2>
               <p class="panel-sub font-mono" id="info-model-id">schwarzschild-cartesian-v1</p>
@@ -229,7 +237,7 @@
             <div class="science-block">
               <h3>Selected parameters</h3>
               <div class="stat-row"><span>Mass M</span><span class="font-mono" id="val-mass">1.00</span></div>
-              <div class="stat-row"><span>Disk inner / outer (rₛ)</span><span class="font-mono" id="info-disk">6.0 / 15.0</span></div>
+              <div class="stat-row"><span>Disk inner / outer (rₛ)</span><span class="font-mono" id="info-disk">3.0 / 7.5</span></div>
               <div class="stat-row"><span>Inclination</span><span class="font-mono" id="val-tilt">8°</span></div>
               <div class="stat-row"><span>Doppler</span><span class="font-mono" id="info-doppler">on</span></div>
               <div class="stat-row"><span>Horizon cutoff</span><span class="font-mono" id="info-horizon">on</span></div>
@@ -237,11 +245,11 @@
 
             <div class="science-block">
               <h3>Calculated radii</h3>
-              <div class="stat-row"><span>Horizon / r<sub>s</sub></span><span class="font-mono" id="info-rs">2.00</span></div>
-              <div class="stat-row"><span>Photon sphere / r<sub>s</sub></span><span class="font-mono" id="info-rph">3.00</span></div>
-              <div class="stat-row"><span>ISCO / r<sub>s</sub></span><span class="font-mono" id="info-risco">6.00</span></div>
-              <div class="stat-row"><span>b<sub>c</sub> / r<sub>s</sub></span><span class="font-mono" id="info-bc">5.20</span></div>
-              <div class="stat-row"><span>Escape radius / r<sub>s</sub></span><span class="font-mono" id="info-escape">36.0</span></div>
+              <div class="stat-row"><span>Horizon / r<sub>s</sub></span><span class="font-mono" id="info-rs">1.00</span></div>
+              <div class="stat-row"><span>Photon sphere / r<sub>s</sub></span><span class="font-mono" id="info-rph">1.50</span></div>
+              <div class="stat-row"><span>ISCO / r<sub>s</sub></span><span class="font-mono" id="info-risco">3.00</span></div>
+              <div class="stat-row"><span>b<sub>c</sub> / r<sub>s</sub></span><span class="font-mono" id="info-bc">2.598</span></div>
+              <div class="stat-row"><span>Escape radius / r<sub>s</sub></span><span class="font-mono" id="info-escape">18.0</span></div>
             </div>
 
             <div class="science-block">
@@ -255,25 +263,8 @@
               </p>
             </div>
 
-            <details class="science-details" open id="validation-panel">
-              <summary>Research validation lab</summary>
-              <p>Float64 tests run in a worker. Benchmark lengths in rₛ (M=0.5), independent of scene slider.</p>
-              <p id="precision-report" class="font-mono"></p>
-              <div class="validation-buttons">
-                <button class="btn btn-secondary" data-test="straightness">T1 Straightness</button>
-                <button class="btn btn-secondary" data-test="deflection">T2 Deflection</button>
-                <button class="btn btn-secondary" data-test="captureThreshold">T3 Capture</button>
-                <button class="btn btn-secondary" data-test="convergence">T5 Convergence</button>
-                <button class="btn btn-secondary" id="run-all-tests">Run numeric suite</button>
-                <button class="btn btn-secondary" id="run-crosscheck">CPU/GPU probe</button>
-                <button class="btn btn-secondary" id="cancel-validation" disabled>Cancel</button>
-              </div>
-              <progress id="validation-progress" max="1" value="0"></progress>
-              <p id="validation-status" role="status">Ready</p>
-              <div id="validation-results"></div>
-              <div class="validation-buttons"><button class="btn btn-secondary" id="validation-json" disabled>Export JSON</button><button class="btn btn-secondary" id="validation-csv" disabled>Export CSV</button></div>
-            </details>
-            <div class="science-warnings" id="science-warnings" hidden></div>
+            
+            
 
             <details class="science-details">
               <summary>Model notes</summary>
@@ -288,6 +279,28 @@
           </section>
         </aside>
       </main>
+      <section class="research-lab" id="research-lab" aria-labelledby="lab-title">
+        <header class="lab-heading"><div><h2 id="lab-title">Research validation</h2><p>Test the ray model against analytical predictions and a Float64 reference. Export measurements for the paper.</p></div><a class="btn btn-secondary" href="#observe">Back to viewport ↑</a></header>
+        <section class="validation-workspace" id="validation-panel">
+              
+              <div class="validation-command"><p>Float64 tests run in a worker. Benchmark lengths in rₛ (M=0.5), independent of scene slider.</p>
+              <p id="precision-report" class="font-mono"></p>
+              <div class="validation-buttons">
+                <button class="btn btn-secondary" data-test="straightness">T1 Straightness</button>
+                <button class="btn btn-secondary" data-test="deflection">T2 Deflection</button>
+                <button class="btn btn-secondary" data-test="captureThreshold">T3 Capture</button>
+                <button class="btn btn-secondary" data-test="convergence">T5 Convergence</button>
+                <button class="btn btn-secondary" id="run-all-tests">Run numeric suite</button>
+                <button class="btn btn-secondary" id="run-crosscheck">CPU/GPU probe</button>
+                <button class="btn btn-secondary" id="cancel-validation" disabled>Cancel</button>
+              </div>
+              <progress id="validation-progress" max="1" value="0"></progress>
+              <p id="validation-status" role="status">Ready</p>
+              
+              <div class="validation-buttons"><button class="btn btn-secondary" id="validation-json" disabled>Export JSON</button><button class="btn btn-secondary" id="validation-csv" disabled>Export CSV</button></div>
+            </div><div class="validation-output"><h3>Measurement results</h3><p class="validation-placeholder">Run an experiment to inspect its numerical values, plot, and data table.</p><div id="validation-results"></div></div></section>
+      </section>
+      <footer class="workspace-footer"><span>Black Hole Observatory · computational astrophysics</span><a href="/guide.html">Model guide</a></footer>
     </div>
 
     <script type="module" src="/src/main.js"></script>
