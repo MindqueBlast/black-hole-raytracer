@@ -39,6 +39,7 @@ export const PRESENTATION_KEYS = Object.freeze([
   'artisticEmissivityNoise',
   'blackbodyChromaticity',
   'bolometricWeight',
+  'diskDisplayExposure',
 ]);
 
 /**
@@ -91,6 +92,7 @@ export function buildExportMetadata(state) {
       },
       artisticEmissivityNoise: true,
       blackbodyChromaticity: 'Tanner Helland 1000K-40000K',
+      diskDisplayExposure: '1 - exp(-48 * accumulated disk RGB); visualization only',
       bolometricWeight: `(T_obs / T_ref)^4 with T_ref = ${T_REF} K`,
     },
     notes: [
