@@ -3,7 +3,7 @@
  *
  * Not a full radiative-transfer solution. Frequency factor g uses the
  * standard circular-orbit formula; intensity uses a color-mapped blackbody
- * scale with a single bolometric (T_obs/T_ref)4 weight.
+ * scale with a single bolometric (T_obs/T_ref)⁴ weight.
  */
 
 import { T_REF } from './constants.js';
@@ -25,13 +25,13 @@ export function photonSphereRadius(mass) {
   return 3 * mass;
 }
 
-/** Keplerian angular velocity as seen from infinity: � = �(M/r3). */
+/** Keplerian angular velocity as seen from infinity: Ω = √(M/r³). */
 export function keplerOmega(mass, r) {
   if (!(mass > 0) || !(r > 0)) return NaN;
   return Math.sqrt(mass / (r * r * r));
 }
 
-/** Static emitter gravitational shift to infinity: �(1 - 2M/r). */
+/** Static emitter gravitational shift to infinity: √(1 − 2M/r). */
 export function staticGravitationalShift(mass, r) {
   if (!(r > 2 * mass)) return null;
   return Math.sqrt(1 - (2 * mass) / r);
@@ -40,8 +40,8 @@ export function staticGravitationalShift(mass, r) {
 /**
  * Circular-orbit frequency factor to infinity.
  *
- * Face-on / Doppler off: g = �(1 - 3M/r).
- * With Doppler: g = �(1 - 3M/r) / (1 - � ?), where ? = L_y / v_� is the
+ * Face-on / Doppler off: g = √(1 − 3M/r).
+ * With Doppler: g = √(1 − 3M/r) / (1 − Ω λ), where λ = L_y / v_∞ is the
  * signed axial impact parameter of the photon orbit (disk axis +y).
  *
  * @returns {number|null} g, or null if undefined for the arguments
@@ -64,7 +64,7 @@ export function circularEmitterShift(mass, r, {
  * Zero-torque thin-disk temperature shape (Page & Thorne 1974 factor),
  * scaled to a color-reference temperature T_ref at a characteristic radius.
  *
- * T_emit(r) = T_ref � (r_char / r)^{3/4} � (1 - �(r_in/r))^{1/4}
+ * T_emit(r) = T_ref · (r_char / r)^{3/4} · (1 − √(r_in/r))^{1/4}
  * with r_char chosen so the peak stays near T_ref for typical disks.
  */
 export function emitTemperature(r, rInner, {
@@ -117,7 +117,7 @@ export function clampScene({
 
   const isco = iscoRadius(mass);
   let inner = Math.max(diskInner, isco);
-  // Keep enough radial span that the Page-Thorne peak (~1.5 r_in) lies on the disk.
+  // Keep enough radial span that the Page–Thorne peak (~1.5 r_in) lies on the disk.
   const minOuter = Math.max(inner + minGap, 2.5 * inner, 12 * mass);
   let outer = Math.max(diskOuter, minOuter);
   if (outer <= inner + minGap) outer = inner + minGap;
