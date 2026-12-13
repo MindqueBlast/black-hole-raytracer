@@ -77,7 +77,7 @@
 
       <main class="app-main" id="observe">
         <section class="viewport-panel" data-tour="viewport" aria-label="Observation viewport">
-          <div class="view-heading"><div><h1>Observe spacetime</h1><p>Backward ray tracing in the Schwarzschild metric</p></div><div class="view-heading-actions"><div class="viewport-presets" data-tour="presets">
+          <div class="view-heading"><div><h1>Ray tracer</h1><p>Trace light around a Schwarzschild black hole.</p></div><div class="view-heading-actions"><div class="viewport-presets" data-tour="presets">
               <button type="button" class="preset-btn active" id="preset-reference">Reference</button>
               <button type="button" class="preset-btn" id="preset-inclined">Inclined</button>
               <button type="button" class="preset-btn" id="preset-horizon-off">Horizon off</button>
@@ -100,7 +100,7 @@
                 </div></div>
           <div class="canvas-container" id="canvas-container">
             <canvas id="raytracer-canvas" aria-label="Black hole ray-traced view"></canvas>
-            <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
+            <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Largest sampled drift along each ray. The disk is off; rays that run out of steps are included.</p></div>
 
             
 
@@ -108,7 +108,7 @@
 
             
           </div>
-          <div class="view-caption"><span>Drag to orbit · change inclination in Scene</span><span>Spatial null rays · RK4</span></div>
+          <div class="view-caption"><span>Drag to orbit. Adjust inclination in Scene.</span><span>Spatial ray model · RK4</span></div>
           <div class="viewport-hud">
               <div class="hud-chip">
                 <span class="hud-label">Render FPS</span>
@@ -130,7 +130,7 @@
         </section>
 
         <aside class="side-rail" aria-label="Instrument controls">
-          <div class="inspector-header"><h2>Instrument</h2><p>Scene settings and numerical readouts</p></div>
+          <div class="inspector-header"><h2>Instrument</h2><p>Change the scene or check the physics.</p></div>
           <div class="inspector-tabs" role="tablist" aria-label="Instrument panel"><button type="button" role="tab" id="tab-scene" aria-controls="scene-panel" aria-selected="true" tabindex="0">Scene</button><button type="button" role="tab" id="tab-science" aria-controls="science-panel" aria-selected="false" tabindex="-1">Science</button></div>
           <div class="science-warnings" id="science-warnings" hidden></div>
           <section class="control-rail" id="scene-panel" role="tabpanel" aria-labelledby="tab-scene">
@@ -146,7 +146,7 @@
                     </div>
                   </div>
                   <input type="range" id="slider-mass" min="0.1" max="2.5" step="0.05" value="1.0" />
-                  <p class="field-help">Sets r<sub>s</sub>=2M, r<sub>ph</sub>=3M, and the ray force law.</p>
+                  <p class="field-help">Mass sets the length scale: r<sub>s</sub> = 2M and r<sub>ph</sub> = 3M.</p>
                 </div>
               </div>
             </details>
@@ -163,7 +163,7 @@
                     </div>
                   </div>
                   <input type="range" id="slider-tilt" min="-85" max="85" step="1" value="8" />
-                  <p class="field-help">Azimuthal orbit is controlled by dragging the viewport.</p>
+                  <p class="field-help">Drag the image to change the viewing angle.</p>
                 </div>
                 <div class="stat-row">
                   <span>Camera distance / r<sub>s</sub></span>
@@ -196,7 +196,7 @@
                     </div>
                   </div>
                   <input type="range" id="slider-disk-outer" min="7.5" max="50" step="0.1" value="7.5" />
-                  <p class="field-help">Clamped to inner ≥ 3rₛ (ISCO). Range: <span class="font-mono" id="val-disk-range">6.0 – 15.0</span></p>
+                  <p class="field-help">Clamped to inner ≥ 3rₛ (ISCO). Range: <span class="font-mono" id="val-disk-range">3.0 – 7.5</span></p>
                 </div>
                 <label class="toggle-row" for="toggle-doppler">
                   <span>Circular-orbit Doppler</span>
@@ -260,7 +260,7 @@
               <div class="stat-row"><span>Max RK4 steps</span><span class="font-mono" id="info-max-steps">400</span></div>
               <div class="stat-row"><span>Integrator</span><span class="font-mono">RK4</span></div>
               <p class="model-assumption" id="info-model-assumption">
-                Cartesian spatial ODE; frozen launch h²; not a 4-momentum geodesic.
+                We integrate the spatial ray equation using the launch value of h², not the full four-momentum.
               </p>
             </div>
 
@@ -270,10 +270,7 @@
             <details class="science-details">
               <summary>Model notes</summary>
               <p>
-                Spatial Cartesian ODE <code>a = −3 M h² p / r⁵</code>. Not a four-momentum
-                geodesic integrator. Disk emission uses circular-orbit frequency factors and a
-                color-mapped temperature profile—not full GR radiative transfer. CPU classification
-                covers capture/escape/exhausted; disk hits are GPU-only. See
+                The spatial equation is <code>a = −3 M h² p / r⁵</code>. The disk uses circular-orbit frequency shifts and a temperature-based color model, not full radiative transfer. The CPU tests classify capture, escape, and exhausted rays; the GPU handles disk intersections. See
                 <a href="/guide.html">Astrophysics Guide</a> or <code>docs/physics.md</code>.
               </p>
             </details>
@@ -281,10 +278,10 @@
         </aside>
       </main>
       <section class="research-lab" id="research-lab" aria-labelledby="lab-title">
-        <header class="lab-heading"><div><h2 id="lab-title">Research validation</h2><p>Test the ray model against analytical predictions and a Float64 reference. Export measurements for the paper.</p></div><a class="btn btn-secondary" href="#observe">Back to viewport ↑</a></header>
+        <header class="lab-heading"><div><h2 id="lab-title">Research validation</h2><p>How close are the numerical rays to the analytic predictions? Run a test, compare the results, and download the data.</p></div><a class="btn btn-secondary" href="#observe">Back to viewport ↑</a></header>
         <section class="validation-workspace" id="validation-panel">
               
-              <div class="validation-command"><p>Float64 tests run in a worker. Benchmark lengths in rₛ (M=0.5), independent of scene slider.</p>
+              <div class="validation-command"><p>The reference tests use Float64 with M = 0.5 and rₛ = 1. Changing the scene mass does not change the tests.</p>
               <p id="precision-report" class="font-mono"></p>
               <div class="validation-buttons">
                 <button class="btn btn-secondary" data-test="straightness">T1 Straightness</button>
@@ -299,9 +296,9 @@
               <p id="validation-status" role="status">Ready</p>
               
               <div class="validation-buttons"><button class="btn btn-secondary" id="validation-json" disabled>Export JSON</button><button class="btn btn-secondary" id="validation-csv" disabled>Export CSV</button></div>
-            </div><div class="validation-output"><h3>Measurement results</h3><p class="validation-placeholder">Run an experiment to inspect its numerical values, plot, and data table.</p><div id="validation-results"></div></div></section>
+            </div><div class="validation-output"><h3>Measurement results</h3><p class="validation-placeholder">Choose a test to see its values and plots.</p><div id="validation-results"></div></div></section>
       </section>
-      <footer class="workspace-footer"><span>Black Hole Observatory · computational astrophysics</span><a href="/guide.html">Model guide</a></footer>
+      <footer class="workspace-footer"><span>Black Hole Observatory · Schwarzschild ray tracing</span><a href="/guide.html">Model guide</a></footer>
     </div>
 
     <script type="module" src="/src/main.js"></script>

@@ -1344,3 +1344,77 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;background:var(--ac
 }
 @media(min-width:64rem){.app-main{height:max(620px,calc(100svh - var(--header-h)));grid-template-columns:minmax(0,1fr) minmax(295px,340px)}}
 @media(min-width:88rem){.app-main{grid-template-columns:minmax(0,1fr) 370px}}
+
+/* Motion pass — page continuity, responsive feedback, and result reveal.
+   The framebuffer itself is never modified by these presentation effects. */
+@view-transition { navigation: auto; }
+@keyframes page-in {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes page-out {from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+@keyframes instrument-enter {from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes data-enter {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes orbit-once {0%{transform:rotate(-80deg);opacity:.35}100%{transform:rotate(0);opacity:1}}
+@keyframes status-pulse {0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes guide-reveal {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .app-header{view-transition-name:observatory-header}
+  ::view-transition-old(root){animation:page-out 240ms cubic-bezier(.4,0,.8,.5) both}
+  ::view-transition-new(root){animation:page-in 450ms cubic-bezier(.16,1,.3,1) both}
+  ::view-transition-group(observatory-header){animation-duration:380ms;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  ::view-transition-old(observatory-header),::view-transition-new(observatory-header){animation-duration:380ms}
+  .view-heading{animation:page-in 420ms var(--ease-out) both}
+  .view-toolbar{animation:page-in 420ms 45ms var(--ease-out) both}
+  .canvas-container{animation:data-enter 550ms 70ms var(--ease-out) both;transition:border-color 220ms var(--ease-out),box-shadow 300ms var(--ease-out)}
+  .side-rail{animation:instrument-enter 520ms 140ms var(--ease-out) both}
+  .viewport-hud,.view-caption{animation:data-enter 420ms 180ms var(--ease-out) both}
+  .guide-hero{animation:page-in 480ms var(--ease-out) both}
+  .accordion-item{animation:guide-reveal 400ms var(--ease-out) both;transition:border-color 250ms var(--ease-out),background-color 250ms var(--ease-out)}
+  .accordion-item:nth-child(2){animation-delay:75ms}.accordion-item:nth-child(3){animation-delay:150ms}
+  .brand-mark svg{animation:orbit-once 600ms var(--ease-out) both}
+  .new-result{animation:data-enter 380ms var(--ease-out) both}
+  .new-result .validation-chart{animation:data-enter 450ms 70ms var(--ease-out) both}
+  #drift-legend:not([hidden]){animation:data-enter 300ms var(--ease-out) both}
+  .validation-workspace[aria-busy="true"] #validation-status{animation:status-pulse 1.4s ease-in-out infinite}
+  .app-shell,.guide-shell,.app-header,.side-rail,.validation-command,.science-block,.control-group,.num-input,#diagnostic-mode,.hud-chip,.accordion-item{
+    transition:background-color 300ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out)
+  }
+  .btn,.theme-btn,.res-btn,.preset-btn,.inspector-tabs button,.workspace-link{transition:transform 170ms var(--ease-out),background-color 240ms var(--ease-out),color 220ms var(--ease-out),border-color 240ms var(--ease-out),box-shadow 220ms var(--ease-out)}
+  .toggle-ui{transition:background-color 240ms var(--ease-out),border-color 240ms var(--ease-out)}
+  .toggle-ui::after{transition:transform 300ms cubic-bezier(.2,.8,.2,1),background-color 220ms var(--ease-out)}
+  .accordion-content{transition:max-height 520ms var(--ease-out),padding 320ms var(--ease-out),opacity 320ms var(--ease-out)}
+  .accordion-item.active .accordion-content{max-height:2000px}
+  @supports selector(details::details-content){
+    details.control-group::details-content,details.science-details::details-content{
+      interpolate-size:allow-keywords;block-size:0;overflow:clip;
+      transition:block-size 330ms var(--ease-out),content-visibility 330ms allow-discrete;
+    }
+    details.control-group[open]::details-content,details.science-details[open]::details-content{block-size:auto}
+  }
+}
+.workspace-link{position:relative}
+.workspace-link::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 280ms var(--ease-out)}
+.workspace-link[aria-current="location"]{color:var(--accent)}
+.workspace-link[aria-current="location"]::after,.workspace-link:hover::after{transform:scaleX(1)}
+.inspector-tabs{position:relative}
+.inspector-tabs button[aria-selected="true"]{border-bottom-color:transparent}
+.inspector-tabs::after{content:"";position:absolute;bottom:0;left:var(--space-sm);width:calc((100% - 2 * var(--space-sm) - var(--space-2xs))/2);height:2px;background:var(--accent);transform:translateX(calc(var(--tab-index,0) * (100% + var(--space-2xs))));transition:transform 300ms var(--ease-out);pointer-events:none}
+.canvas-container.is-grabbing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .btn:not(:disabled):hover,.preset-btn:not(:disabled):hover,.res-btn:not(:disabled):hover{transform:translateY(-2px)}
+  .btn-primary:hover{box-shadow:0 5px 18px var(--accent-soft)}
+  .theme-btn:hover{transform:translateY(-1px)}
+  .accordion-header:hover{color:var(--accent)}
+}
+.btn:active:not(:disabled),.preset-btn:active,.res-btn:active{transform:translateY(1px) scale(.985)}
+/* Theme switch and UI movement must respect OS motion preferences. */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  ::view-transition-old(root),::view-transition-new(root),::view-transition-group(*){animation-duration:0.01ms!important}
+  .btn:active:not(:disabled),.preset-btn:active,.res-btn:active{transform:none}
+}
+/* Intrinsic-height guide accordion: no fixed max-height or delayed collapse. */
+.accordion-content,.accordion-item.active .accordion-content{display:grid;grid-template-rows:0fr;max-height:none;padding:0;overflow:hidden}
+.accordion-inner{min-height:0;overflow:hidden;padding-inline:var(--space-sm)}
+.accordion-inner::after{content:"";display:block;height:var(--space-xs)}
+.accordion-item.active .accordion-content{grid-template-rows:1fr;opacity:1}
+@media(prefers-reduced-motion:no-preference){.accordion-content{transition:grid-template-rows 380ms var(--ease-out),opacity 250ms var(--ease-out)}}

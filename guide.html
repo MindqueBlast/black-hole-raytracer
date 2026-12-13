@@ -35,7 +35,7 @@
             </svg>
           </div>
           <div class="brand-text">
-            <p class="brand-title">BLACK HOLE OBSERVATORY</p>
+            <p class="brand-title">Black Hole Observatory</p>
             <p class="brand-subtitle">Astrophysics Guide</p>
           </div>
         </div>
@@ -65,12 +65,9 @@
 
       <main class="guide-main">
         <header class="guide-hero">
-          <p class="guide-kicker font-mono">Decoding spacetime distortion</p>
-          <h1>The Astrophysics Breakdown</h1>
-          <p class="guide-lede">
-            The same educational walkthrough from the original app—lensings, ray marching, horizons,
-            and Doppler asymmetry—kept off the workstation so the simulator stays focused.
-          </p>
+          <p class="guide-kicker font-mono">Schwarzschild spacetime</p>
+          <h1>How the ray tracer works</h1>
+          <p class="guide-lede">There are a few things in the image that are easy to misinterpret. Here is how the light paths, the shadow, and the disk are calculated.</p>
         </header>
 
         <div class="educational-container">
@@ -84,12 +81,9 @@
                 </svg>
               </button>
               <div class="accordion-content">
+                <div class="accordion-inner">
                 <p>
-                  When observing the black hole, you see a glowing flat ring that appears to curve
-                  <strong>above</strong>, <strong>below</strong>, and <strong>across</strong> the central darkness.
-                  This is not a physical cross-shaped ring. It is a flat, circular accretion disk orbiting the equator,
-                  but the black hole’s intense gravity bends the paths of light emitted behind it.
-                </p>
+                  The bright disk looks as though it wraps around the black hole. In reality, the disk lies in the equatorial plane. Light from its far side can bend around the hole and reach the camera, producing additional images above and below the shadow.</p>
 
                 <div class="interactive-tip">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -97,18 +91,17 @@
                     <line x1="12" y1="16" x2="12" y2="12" />
                     <line x1="12" y1="8" x2="12.01" y2="8" />
                   </svg>
-                  <span><strong>Try it:</strong> Open the <a href="/">simulator</a> and drag the canvas to rotate the camera. Notice how the disk stays locked in the equatorial plane while the warped image bends dynamically to face you.</span>
+                  <span><strong>Try it:</strong> Open the <a href="/">simulator</a> and drag the canvas to rotate the camera. Change the inclination and compare the direct image of the disk with the lensed images.</span>
                 </div>
 
                 <div class="physics-card">
                   <h3>Gravitational lensing</h3>
                   <p>
-                    Massive objects warp the fabric of spacetime. Light rays, which normally travel in straight lines,
-                    follow those curves. The black hole acts as a colossal gravitational lens, magnifying and redirecting
-                    light from the disk and background structures.
+                    Light follows null geodesics through curved spacetime. Near a black hole, the direction of a light ray can change substantially before it reaches the camera. This is why the disk and background stars appear distorted.
                   </p>
                 </div>
-              </div>
+              
+                </div></div>
             </div>
 
             <div class="accordion-item" data-step="2">
@@ -120,15 +113,11 @@
                 </svg>
               </button>
               <div class="accordion-content">
+                <div class="accordion-inner">
                 <p>
-                  To render this simulation, the app uses <strong>backward ray-tracing</strong>. Instead of tracing
-                  trillions of light rays originating from the accretion disk and hoping they hit the camera, we shoot
-                  invisible “scout” rays from each camera pixel into curved space.
-                </p>
+                  Instead of following rays from every point on the disk, we start at the camera. Each pixel defines one ray. The ray samples emission at disk crossings and keeps going until it escapes, is captured, or runs out of integration steps.</p>
                 <p>
-                  At each step we integrate a spatial equation of motion derived from Schwarzschild null orbits with a
-                  <strong>4th-order Runge–Kutta (RK4)</strong> integrator.
-                </p>
+                  We step through a spatial equation derived from Schwarzschild null orbits using <strong>fourth-order Runge–Kutta (RK4)</strong>.</p>
 
                 <div class="formula-box font-mono">
                   <div class="formula-title">Equation of motion (Cartesian form)</div>
@@ -136,54 +125,49 @@
                 </div>
 
                 <p class="formula-description">
-                  Here <code>M</code> is the black-hole mass, <code>h²</code> is the conserved specific angular
-                  momentum squared at launch, <code>p</code> is position, and <code>r = |p|</code>. When
-                  <code>M → 0</code> the acceleration vanishes and rays travel in straight lines.
-                </p>
+                  Here M is mass, p is the position vector, r = |p|, and h = |p × v| is evaluated at launch, where v is the spatial ray velocity. We keep h fixed during integration. Setting M = 0 removes the acceleration term, so the zero-force test should give a straight line.</p>
 
                 <div class="physics-card">
-                  <h3>Marching results</h3>
+                  <h3>What happens to each ray</h3>
                   <ul>
-                    <li><strong>Hit horizon:</strong> If a ray crosses <em>r</em> &lt; <em>r</em><sub>s</sub> = 2<em>M</em>, it is captured and renders black.</li>
+                    <li><strong>Hit horizon:</strong> If a ray crosses <em>r</em> &lt; <em>r</em><sub>s</sub> = 2<em>M</em>, the ray is classified as captured. Any disk emission already accumulated is retained.</li>
                     <li><strong>Hit disk:</strong> If it intersects the equatorial disk plane outside the inner edge, it samples gas brightness (with optional Doppler weighting).</li>
-                    <li><strong>Escape:</strong> If it flees beyond the escape radius, it samples the background starfield—itself warped by the path history.</li>
-                    <li><strong>Exhausted:</strong> If the step budget runs out without a decision, the ray stays dark (no starfield fill-in).</li>
+                    <li><strong>Escape:</strong> If the ray crosses the escape radius outward, its final direction is used to sample the background stars.</li>
+                    <li><strong>Exhausted:</strong> If it reaches the step limit, it is marked exhausted rather than treated as an escaped ray.</li>
                   </ul>
                 </div>
-              </div>
+              
+                </div></div>
             </div>
 
             <div class="accordion-item" data-step="3">
               <button type="button" class="accordion-header" aria-expanded="false">
                 <span class="step-num font-mono">03</span>
-                <h2>The speed limit of spacetime</h2>
+                <h2>The horizon and the shadow</h2>
                 <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
               <div class="accordion-content">
+                <div class="accordion-inner">
                 <p>
-                  The black hole’s boundary is the <strong>event horizon</strong>—where gravity is so strong that the
-                  escape speed exceeds the speed of light. Nothing, not even light, can escape once it crosses that surface.
-                </p>
+                  The event horizon is at rₛ = 2M in geometric units. A future-directed light ray inside it cannot reach an observer at infinity. The dark region in the rendered image is not the horizon itself: for an observer at infinity, the critical impact parameter is 3√3 M, or about 2.598 rₛ. The photon sphere is at r = 3M.</p>
 
                 <div class="interactive-tip tip-amber">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                   </svg>
-                  <span><strong>Try it:</strong> In the simulator, turn off <strong>Horizon cutoff</strong> (or use the Horizon off preset). Capture termination is disabled for visualization—this is <em>not</em> a naked-singularity spacetime metric.</span>
+                  <span><strong>Try it:</strong> In the simulator, turn off <strong>Horizon cutoff</strong> (or use the Horizon off preset). This removes the horizon cutoff for visualization, not the event horizon from the Schwarzschild spacetime. A small-radius cutoff still applies.</span>
                 </div>
 
                 <div class="physics-card">
                   <h3>Doppler beaming &amp; shifting</h3>
                   <p>
-                    The accretion disk rotates at relativistic speeds. Light from gas moving <strong>toward</strong> you
-                    is compressed (<strong>blueshifted</strong>—hotter, brighter). Gas moving <strong>away</strong> is
-                    stretched (<strong>redshifted</strong>—cooler, dimmer). That produces the brightness asymmetry
-                    characteristic of relativistic disk images. Toggle Doppler in the control rail to compare.
+                    The gas in the disk is moving in circular orbits. Light from the approaching side is generally blueshifted and appears brighter; light from the receding side is generally redshifted. Gravitational and orbital effects also contribute to the frequency shift. Toggle Doppler to compare the images. The colors and exposure are illustrative, not a calibrated intensity measurement.
                   </p>
                 </div>
-              </div>
+              
+                </div></div>
             </div>
           </div>
         </div>
@@ -206,7 +190,7 @@
             <span class="value font-mono">RK4</span>
           </div>
           <p class="guide-doc-link">
-            Full numerical contract:
+            Model details:
             <a href="https://github.com/MindqueBlast/black-hole-raytracer/blob/main/docs/physics.md">docs/physics.md</a>
             ·
             <a href="/">Back to simulator</a>
