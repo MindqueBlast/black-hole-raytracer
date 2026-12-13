@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Black Hole Observatory - Schwarzschild Ray Tracing</title>
+    <title>Black Hole Observatory — Schwarzschild Ray Tracing</title>
     <script>
       (function () {
         try {
@@ -81,7 +81,7 @@
             <div class="viewport-hud">
               <div class="hud-chip">
                 <span class="hud-label">Render FPS</span>
-                <span class="hud-value font-mono" id="fps-counter">-</span>
+                <span class="hud-value font-mono" id="fps-counter">—</span>
               </div>
               <div class="hud-chip">
                 <span class="hud-label">Horizon / r<sub>s</sub></span>
@@ -103,7 +103,7 @@
               <button type="button" class="preset-btn" id="preset-horizon-off">Horizon off</button>
             </div>
 
-            <p class="viewport-hint">Drag to orbit � scroll panel for controls</p>
+            <p class="viewport-hint">Drag to orbit · scroll panel for controls</p>
           </div>
         </section>
 
@@ -134,7 +134,7 @@
                     <label for="slider-tilt">Inclination</label>
                     <div class="field-value">
                       <input type="number" id="input-tilt" class="num-input font-mono" min="-85" max="85" step="1" value="8" />
-                      <span class="unit">�</span>
+                      <span class="unit">°</span>
                     </div>
                   </div>
                   <input type="range" id="slider-tilt" min="-85" max="85" step="1" value="8" />
@@ -171,7 +171,7 @@
                     </div>
                   </div>
                   <input type="range" id="slider-disk-outer" min="7.5" max="50" step="0.1" value="7.5" />
-                  <p class="field-help">Clamped to inner � 3r? (ISCO). Range: <span class="font-mono" id="val-disk-range">6.0 - 15.0</span></p>
+                  <p class="field-help">Clamped to inner ≥ 3rₛ (ISCO). Range: <span class="font-mono" id="val-disk-range">6.0 – 15.0</span></p>
                 </div>
                 <label class="toggle-row" for="toggle-doppler">
                   <span>Circular-orbit Doppler</span>
@@ -200,8 +200,8 @@
                 </div>
                 <div class="field">
                   <label for="diagnostic-mode">View / T4 conservation map</label>
-                  <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 - energy drift |�C|</option><option value="2">T4 - relative angular momentum drift</option></select>
-                  <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10?1�</span><span>10?6</span><span>10�</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
+                  <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 — energy drift |ΔC|</option><option value="2">T4 — relative angular momentum drift</option></select>
+                  <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10⁻¹²</span><span>10⁻⁶</span><span>10⁰</span></div><p class="field-help">Maximum drift along each geometric ray; disk emission disabled. Includes exhausted rays; values clipped outside this range.</p></div>
                 </div>
                 <div class="action-row">
                   <button type="button" class="btn btn-secondary" id="btn-play-pause" title="Pause simulation">
@@ -228,8 +228,8 @@
             <div class="science-block">
               <h3>Selected parameters</h3>
               <div class="stat-row"><span>Mass M</span><span class="font-mono" id="val-mass">1.00</span></div>
-              <div class="stat-row"><span>Disk inner / outer (r?)</span><span class="font-mono" id="info-disk">6.0 / 15.0</span></div>
-              <div class="stat-row"><span>Inclination</span><span class="font-mono" id="val-tilt">8�</span></div>
+              <div class="stat-row"><span>Disk inner / outer (rₛ)</span><span class="font-mono" id="info-disk">6.0 / 15.0</span></div>
+              <div class="stat-row"><span>Inclination</span><span class="font-mono" id="val-tilt">8°</span></div>
               <div class="stat-row"><span>Doppler</span><span class="font-mono" id="info-doppler">on</span></div>
               <div class="stat-row"><span>Horizon cutoff</span><span class="font-mono" id="info-horizon">on</span></div>
             </div>
@@ -245,18 +245,18 @@
 
             <div class="science-block">
               <h3>Render diagnostics</h3>
-              <div class="stat-row"><span>Framebuffer</span><span class="font-mono" id="info-resolution">-</span></div>
+              <div class="stat-row"><span>Framebuffer</span><span class="font-mono" id="info-resolution">—</span></div>
               <div class="stat-row"><span>Scale</span><span class="font-mono" id="info-scale">0.8</span></div>
               <div class="stat-row"><span>Max RK4 steps</span><span class="font-mono" id="info-max-steps">400</span></div>
               <div class="stat-row"><span>Integrator</span><span class="font-mono">RK4</span></div>
               <p class="model-assumption" id="info-model-assumption">
-                Cartesian spatial ODE; frozen launch h�; not a 4-momentum geodesic.
+                Cartesian spatial ODE; frozen launch h²; not a 4-momentum geodesic.
               </p>
             </div>
 
             <details class="science-details" open id="validation-panel">
               <summary>Research validation lab</summary>
-              <p>Float64 tests run in a worker. Benchmark lengths in r? (M=0.5), independent of scene slider.</p>
+              <p>Float64 tests run in a worker. Benchmark lengths in rₛ (M=0.5), independent of scene slider.</p>
               <p id="precision-report" class="font-mono"></p>
               <div class="validation-buttons">
                 <button class="btn btn-secondary" data-test="straightness">T1 Straightness</button>
@@ -277,9 +277,9 @@
             <details class="science-details">
               <summary>Model notes</summary>
               <p>
-                Spatial Cartesian ODE <code>a = -3 M h� p / r5</code>. Not a four-momentum
+                Spatial Cartesian ODE <code>a = −3 M h² p / r⁵</code>. Not a four-momentum
                 geodesic integrator. Disk emission uses circular-orbit frequency factors and a
-                color-mapped temperature profile-not full GR radiative transfer. CPU classification
+                color-mapped temperature profile—not full GR radiative transfer. CPU classification
                 covers capture/escape/exhausted; disk hits are GPU-only. See
                 <a href="/guide.html">Astrophysics Guide</a> or <code>docs/physics.md</code>.
               </p>

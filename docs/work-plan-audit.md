@@ -1,12 +1,12 @@
 # Work-plan implementation audit (2026-12-13)
 
-Scope: the supplied five-phase work plan and monograph (especially Chapters V-IX,
-24-27). This records actual local implementation and measured results, not
+Scope: the supplied five-phase work plan and monograph (especially Chapters V–IX,
+§§24–27). This records actual local implementation and measured results, not
 a claim that the student has passed the oral mastery gate.
 
 | Work-plan item | State | Evidence |
 |---|---|---|
-| Phase 1 / M1-M9 | Student verification outstanding | Requires two clean cold derivations; software cannot certify this. |
+| Phase 1 / M1–M9 | Student verification outstanding | Requires two clean cold derivations; software cannot certify this. |
 | P2.1 precision | Implemented | Explicit highp float; runtime precision queried and included in JSON. Binary32 spacing at 1 is 2^-23 (~1.19e-7); roundoff is half that. Random-walk estimates are heuristic, not guarantees. |
 | P2.2 units | Implemented | UI length values in r_s; disk inner radius >= 3 r_s; internal geometric units and all conversions in snapshot sidecars. Scale changes with mass; normal geometry is homologous. |
 | P2.3 reference | Implemented and executed | Float64 scalar RK4 in src/physics/validation.js; bounded step and budget, h and C drift, actual endpoint tail correction, true asymptotic b. |

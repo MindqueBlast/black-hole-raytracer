@@ -22,7 +22,7 @@ describe('emitTemperature shape', () => {
     for (const s of samples) {
       if (s.T > best.T) best = s;
     }
-    // Page-Thorne-like factor with r_char = 1.5 r_in peaks near that scale.
+    // Page–Thorne-like factor with r_char = 1.5 r_in peaks near that scale.
     assert.ok(
       best.r > 1.2 * rIn && best.r < 2.0 * rIn,
       `peak at r=${best.r}, expected near 1.5*r_in`
@@ -36,10 +36,10 @@ describe('emitTemperature shape', () => {
 });
 
 describe('Doppler denominator and limits', () => {
-  it('returns null when 1 - � ?_y � 0', () => {
+  it('returns null when 1 − Ω λ_y ≤ 0', () => {
     const M = 1;
     const r = 8;
-    // Large positive ?_y drives denom � 0.
+    // Large positive λ_y drives denom ≤ 0.
     const g = circularEmitterShift(M, r, {
       dopplerEnabled: true,
       lambdaY: 1e6,
@@ -47,7 +47,7 @@ describe('Doppler denominator and limits', () => {
     assert.equal(g, null);
   });
 
-  it('face-on Doppler-off equals �(1 - 3M/r)', () => {
+  it('face-on Doppler-off equals √(1 − 3M/r)', () => {
     const M = 1;
     const r = 6;
     const g = circularEmitterShift(M, r, { dopplerEnabled: false });
@@ -59,8 +59,8 @@ describe('Doppler denominator and limits', () => {
     assert.equal(circularEmitterShift(1, 2.9, { dopplerEnabled: false }), null);
   });
 
-  it('longitudinal Doppler follows g = �(1-3M/r)/(1-� ?_y)', () => {
-    // Positive ?_y reduces the denominator  larger g (project convention).
+  it('longitudinal Doppler follows g = √(1−3M/r)/(1−Ω λ_y)', () => {
+    // Positive λ_y reduces the denominator → larger g (project convention).
     const M = 1;
     const r = 8;
     const g0 = circularEmitterShift(M, r, { dopplerEnabled: false });
@@ -90,7 +90,7 @@ describe('observedEmission weight', () => {
 });
 
 describe('clampScene extremes', () => {
-  it('forces ISCO floor and escape � 2x camera for tiny mass', () => {
+  it('forces ISCO floor and escape ≥ 2× camera for tiny mass', () => {
     const scene = clampScene({
       mass: 0.1,
       diskInner: 0.5,
@@ -103,7 +103,7 @@ describe('clampScene extremes', () => {
     assert.ok(scene.escapeRadius >= 2 * scene.cameraDist - 1e-12);
   });
 
-  it('scales ISCO and keeps outer beyond Page-Thorne peak for large mass', () => {
+  it('scales ISCO and keeps outer beyond Page–Thorne peak for large mass', () => {
     const M = 2.5;
     const scene = clampScene({
       mass: M,

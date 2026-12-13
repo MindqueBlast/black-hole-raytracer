@@ -143,7 +143,7 @@ function resizeCanvas() {
   canvas.style.height = `${height}px`;
   uniforms.uResolution.value.set(scaledWidth, scaledHeight);
   if (infoResolution) {
-    infoResolution.textContent = `${scaledWidth} x ${scaledHeight}`;
+    infoResolution.textContent = `${scaledWidth} × ${scaledHeight}`;
   }
   if (infoScale) infoScale.textContent = String(renderScale);
   markDirty();
@@ -182,8 +182,8 @@ function updateHudValues() {
     syncControlsFromScene(sceneState);
   }
 
-  const tiltLabel = `${tilt}�`;
-  const diskLabel = `${(sceneState.diskInner / (2 * sceneState.mass)).toFixed(1)} - ${(sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1)}`;
+  const tiltLabel = `${tilt}°`;
+  const diskLabel = `${(sceneState.diskInner / (2 * sceneState.mass)).toFixed(1)} – ${(sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1)}`;
   const rs = 2.0 * sceneState.mass;
   const rph = 3.0 * sceneState.mass;
   const risco = 6.0 * sceneState.mass;
@@ -301,7 +301,7 @@ function syncTiltReadout() {
   const tiltDeg = Math.round(THREE.MathUtils.radToDeg(camTilt));
   sliderTilt.value = String(tiltDeg);
   if (inputTilt) inputTilt.value = String(tiltDeg);
-  if (valTilt) valTilt.textContent = `${tiltDeg}�`;
+  if (valTilt) valTilt.textContent = `${tiltDeg}°`;
   if (infoCamOrbit) infoCamOrbit.textContent = `${camOrbit.toFixed(2)} rad`;
 }
 
@@ -448,12 +448,12 @@ function updateScienceWarnings(sceneState) {
   const warnings = [];
   if (toggleHorizonOff.checked) {
     warnings.push(
-      'Horizon cutoff is off - capture uses an absolute singularity cutoff (0.1), not a different spacetime.'
+      'Horizon cutoff is off — capture uses an absolute singularity cutoff (0.1), not a different spacetime.'
     );
   }
   if (sceneState.cameraDist < VALIDATED_CAM_OVER_M * sceneState.mass) {
     warnings.push(
-      `Camera is closer than ${VALIDATED_CAM_OVER_M}M - Euclidean sky directions have larger O(M/r_cam) error.`
+      `Camera is closer than ${VALIDATED_CAM_OVER_M}M — Euclidean sky directions have larger O(M/r_cam) error.`
     );
   }
   if (

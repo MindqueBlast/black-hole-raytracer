@@ -20,7 +20,7 @@ Open the printed local URL (Vite default: `http://localhost:5173/`).
 
 ```bash
 npm test          # CPU physics + shader source contract
-npm run build     # production bundle  dist/
+npm run build     # production bundle → dist/
 npm run preview   # serve the production build
 ```
 
@@ -50,7 +50,7 @@ Details, assumptions, and citations: [docs/physics.md](docs/physics.md).
 
 ## Interface
 
-- **Themes:** System (default), Light, or Dark - preference stored in `localStorage` as `bho-theme`. Changing the theme does not alter the scientific render.
+- **Themes:** System (default), Light, or Dark — preference stored in `localStorage` as `bho-theme`. Changing the theme does not alter the scientific render.
 - **Guided tour:** First visit shows a welcome modal. Use **Help** to replay. Progress keys: `bho-tour-done`, `bho-hint-camera`.
 - **Astrophysics Guide:** Educational accordion (lensing, ray marching, horizon/Doppler) lives on [`guide.html`](./guide.html) so the simulator stays compact. Open it from **Guide** in the header.
 - **Snapshot:** Downloads PNG + JSON sidecar with physical parameters.
@@ -59,8 +59,8 @@ Details, assumptions, and citations: [docs/physics.md](docs/physics.md).
 
 **Snapshot** downloads:
 
-1. `schwarzschild-raytrace-<timestamp>.png` - the framebuffer
-2. `schwarzschild-raytrace-<timestamp>.json` - sidecar with
+1. `schwarzschild-raytrace-<timestamp>.png` — the framebuffer
+2. `schwarzschild-raytrace-<timestamp>.json` — sidecar with
    - model id and app version
    - mass, disk radii, Doppler / horizon flags
    - camera distance, tilt, orbit
@@ -93,7 +93,7 @@ pixels are **not** compared in CI.
 - Euclidean camera directions at finite \(r_{\mathrm{cam}}\) (\(O(M/r_{\mathrm{cam}})\) sky error).
 - Spatial ODE only; not a four-momentum null geodesic integrator.
 - Disk hits and artistic swirl live on the GPU path; CPU `integrate()` classifies capture/escape/exhausted only.
-- Disk model is thin, circular, and color-mapped - not GR radiative transfer.
+- Disk model is thin, circular, and color-mapped — not GR radiative transfer.
 - `SINGULARITY_CUTOFF = 0.1` is absolute (does not scale with \(M\)) when horizon cutoff is off.
 - GPU float32 vs CPU float64 differences are expected.
 - No automated per-ray GPU readback comparison in CI.
@@ -101,7 +101,7 @@ pixels are **not** compared in CI.
 ## License
 
 See the repository license file if present; otherwise treat as the upstream
-project's license.
+project’s license.
 
 ## Research validation lab
 
