@@ -272,7 +272,7 @@ export const fragmentShader = `
 
             float disk_width = max(uDiskOuter - uDiskInner, 1e-4);
             float x_norm = (r_disk - uDiskInner) / disk_width;
-            float density = smoothstep(0.0, 0.12, x_norm) * smoothstep(1.0, 0.35, x_norm);
+            float density = smoothstep(0.0, 0.12, x_norm) * (1.0 - smoothstep(0.35, 1.0, x_norm));
 
             // Artistic emissivity swirl (presentation only); Ω = √(M/r³)
             float omega = sqrt(uMass / (r_disk * r_disk * r_disk));
@@ -321,6 +321,8 @@ export const fragmentShader = `
       gl_FragColor=vec4(color,1.0);
       return;
     }
+    // Display-only disk exposure; applied after all physical emission weights.
+    accum_color = vec3(1.0) - exp(-48.0 * accum_color);
     if (outcome == RAY_ESCAPED && transmission > 0.0) {
       accum_color += transmission * get_starfield(escape_dir);
     } else if (outcome == RAY_EXHAUSTED && transmission > 0.0) {

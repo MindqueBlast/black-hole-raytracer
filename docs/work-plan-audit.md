@@ -79,3 +79,20 @@ range from 4.20e-14 to 1.00e-13. These checks support the reported agreement
 but are not a rigorous interval bound. Halving T2 epsilon gives final pair
 exponent 2.00824806 and extrapolated coefficient 11.78012758.
 Halving the T5 reference step produces order 3.97995929.
+
+## Live production verification (2026-12-13)
+The deployed app at https://black-hole-raytracer.vercel.app completed the
+numeric suite and the CPU/GPU probe; see research-results/browser-validation.json.
+Fragment highp precision: 23 fractional bits, range exponent 127. GPU and
+fine Float64 reference agreed on all 14 outcomes. Same-step CPU/GPU disagreed
+for one rounded critical launch (CPU exhausted, GPU captured; fine reference
+captured). Max escaped-ray wrapped-angle difference vs fine reference:
+0.0011335001537282616 rad, at the +0.001 offset. Do not generalize to all rays.
+GPU log-encoded energy drift samples range approximately 2.32e-7 to 3.12e-6.
+The WebGL backend/hardware identity was not established.
+The browser showed both T4 modes, but snapshot delivery did not reach Downloads.
+The disk density taper used undefined reversed smoothstep edges. A follow-up
+fix replaces that taper with a defined equivalent and introduces a documented
+display-only disk exposure (not a calibrated photometric model). The diagnostic
+maps and probe bypass this display operation. PNG and matching metadata are now
+separate download actions so the browser does not block a bundled export.
