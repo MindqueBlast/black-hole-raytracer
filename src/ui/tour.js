@@ -51,7 +51,7 @@ const STEPS = [
     id: 'export',
     target: 'export',
     title: 'Save your results',
-    body: 'Snapshot downloads a PNG of the framebuffer and a JSON sidecar with the physical parameters needed to reproduce the run.',
+    body: 'Snapshot downloads a PNG of the framebuffer. Snapshot JSON exports the matching parameters needed to reproduce the run.',
     primary: 'Next',
   },
   {
