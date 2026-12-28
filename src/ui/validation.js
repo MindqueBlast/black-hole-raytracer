@@ -3,7 +3,7 @@ import { integrate, impactParameters, vec3 } from '../physics/geodesic.js';
 import { DEFAULT_MAX_STEPS } from '../physics/constants.js';
 
 const el=id=>document.getElementById(id);
-const fmt=x=>typeof x==='number' ? (Number.isInteger(x)&&Math.abs(x)<1e5?String(x):x.toPrecision(8)) : String(x??'—');
+const fmt=x=>typeof x==='number' ? (Number.isInteger(x)&&Math.abs(x)<1e5?String(x):x.toPrecision(8)) : String(x??'-');
 const csvCell=x=>'"'+String(x??'').replaceAll('"','""')+'"';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
@@ -90,10 +90,15 @@ function gpuProbe({renderer,scene,camera,uniforms,markDirty}) {
       maxEscapedAngleError:Math.max(0,...rows.map(r=>r.referenceAngleError??0))}};
 }
 export function initValidation(ctx){
-  const {renderer,downloadBlob}=ctx;
-  const gl=renderer.getContext(), precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
-  const precisionInfo={precisionBits:precision?.precision??0,rangeMin:precision?.rangeMin,rangeMax:precision?.rangeMax};
-  el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; float32 unit roundoff ≈ 6×10⁻⁸ (spacing ≈ 1.2×10⁻⁷).';
+  const {createProbe,downloadBlob}=ctx;
+  let precisionInfo=null;
+  let gpuTimer=null;
+  function reportPrecision(renderer) {
+    const gl=renderer.getContext(), precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
+    precisionInfo={precisionBits:precision?.precision??0,rangeMin:precision?.rangeMin,rangeMax:precision?.rangeMax};
+    el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; float32 unit roundoff � 6x10?8 (spacing � 1.2x10?7).';
+  }
+  el('precision-report').textContent='Fragment precision is measured when you run the GPU probe.';
   const summaryLabels={maxDeviation:'Max deviation',expected:'Expected',fittedExponent:'Fitted exponent',lastPairExponent:'Last pair exponent',expectedExponent:'Expected exponent',extrapolatedCoefficient:'Extrapolated coefficient',expectedCoefficient:'Expected coefficient',relativeError:'Relative error',bracketWidth:'Bracket width',completed:'Bisections',bc:'Critical b',exact:'Analytic b',reference:'Reference',order:'Measured order',sameStepOutcomeMismatches:'Same-step disagreements',referenceOutcomeMismatches:'Reference disagreements',maxEscapedAngleError:'Max escape angle error (rad)'};
   const results=new Map(), buttons=[...document.querySelectorAll('[data-test]'),el('run-all-tests'),el('run-crosscheck')];
   let worker=null, queue=[];
@@ -108,7 +113,7 @@ export function initValidation(ctx){
       const data=document.createElement('p');data.textContent=Object.entries(r.summary).map(([k,v])=>(summaryLabels[k]??k)+': '+fmt(v)).join(' · ');wrap.append(data);
       const graph=chart(r);
       const graphs=graph?[graph]:[];
-      if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'α − 4M/b (rad)',logx:true,logy:true}));
+      if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'� - 4M/b (rad)',logx:true,logy:true}));
       for(let i=0;i<graphs.length;i++){
         const div=document.createElement('div');div.className='validation-chart';div.innerHTML=graphs[i];wrap.append(div);
         const btn=document.createElement('button');btn.className='btn btn-secondary';btn.textContent='Export plot SVG';btn.onclick=()=>downloadBlob(r.test+'-plot-'+(i+1)+'.svg',new Blob([graphs[i]],{type:'image/svg+xml'}));wrap.append(btn);
@@ -120,10 +125,10 @@ export function initValidation(ctx){
     }
     el('validation-json').disabled=false;el('validation-csv').disabled=false;
   }
-  function finish(message){worker?.terminate();worker=null;queue=[];busy(false);status.textContent=message;}
+  function finish(message){clearTimeout(gpuTimer);gpuTimer=null;worker?.terminate();worker=null;queue=[];busy(false);status.textContent=message;}
   function next(){
     if(!queue.length){finish('Tests finished. Download the results as JSON or CSV.');return;}
-    const test=queue.shift();status.textContent='Running '+({straightness:'straightness',deflection:'deflection',captureThreshold:'capture threshold',convergence:'convergence'}[test]??test)+'…';progress.value=0;
+    const test=queue.shift();status.textContent='Running '+({straightness:'straightness',deflection:'deflection',captureThreshold:'capture threshold',convergence:'convergence'}[test]??test)+'.';progress.value=0;
     worker=new Worker(new URL('../validation-worker.js',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(data.type==='progress')progress.value=data.frac;
@@ -137,8 +142,19 @@ export function initValidation(ctx){
   el('run-all-tests').onclick=()=>start(['straightness','deflection','captureThreshold','convergence']);
   el('cancel-validation').onclick=()=>finish('Cancelled. Finished results are still available.');
   el('run-crosscheck').onclick=()=>{
-    busy(true);status.textContent='Comparing GPU rays with the CPU reference…';
-    setTimeout(()=>{try{renderResult(gpuProbe(ctx));finish('GPU probe complete.');}catch(e){finish('GPU probe failed: '+e.message);}},30);
+    busy(true);status.textContent='Comparing GPU rays with the CPU reference.';
+    const request=setTimeout(async ()=>{
+      try {
+        const probe=await createProbe();
+        if (gpuTimer!==request) return;
+        reportPrecision(probe.renderer);
+        renderResult(gpuProbe(probe));
+        finish('GPU probe complete.');
+      } catch (error) {
+        if (gpuTimer===request) finish('GPU probe unavailable: '+error.message);
+      }
+    },30);
+    gpuTimer=request;
   };
   el('validation-json').onclick=()=>downloadBlob('black-hole-validation.json',new Blob([JSON.stringify({precision:precisionInfo,results:[...results.values()]},null,2)],{type:'application/json'}));
   el('validation-csv').onclick=()=>{

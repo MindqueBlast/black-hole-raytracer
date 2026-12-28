@@ -1,9 +1,5 @@
-import './style.css';
-import { initTheme } from './ui/theme.js';
-import { motion, initMotion } from './ui/motion.js';
-
-initTheme();
-initMotion();
+import './platform.js';
+import { motion } from './ui/motion.js';
 
 const accordion = document.getElementById('guide-accordion');
 function updateItem(item, open){

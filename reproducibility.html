@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<title>Reproducibility | Black Hole Observatory</title>
+<meta name="description" content="Source code, software versions, launch parameters, and datasets for the Schwarzschild ray tracing experiments.">
+<link rel="canonical" href="https://black-hole-raytracer.vercel.app/reproducibility.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reproducibility">
+<meta property="og:description" content="Source code, software versions, launch parameters, and datasets for the Schwarzschild ray tracing experiments.">
+<meta property="og:url" content="https://black-hole-raytracer.vercel.app/reproducibility.html">
+<meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
+<meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
+<meta name="twitter:card" content="summary_large_image">
+<script>try {const p=localStorage.getItem('bho-theme')||'system';document.documentElement.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;} catch {}</script>
+
+</head><body class="platform ">
+<a class="skip-link" href="#page-main">Skip to content</a>
+<header class="site-header">
+  <a class="site-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html">Observe</a><a href="/research.html">Research</a><a href="/lab.html">Research Lab</a><a href="/trajectories.html">Trajectory Explorer</a><a href="/guide.html">Guide</a><a href="/reproducibility.html" aria-current="page">Reproducibility</a></nav>
+  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="false">Dark</button></div>
+</header>
+<main id="page-main" class="layout-wrap content-main">
+<header class="page-heading"><h1>Reproducibility</h1><p>Recreate the reference calculations, compare them with your browser, and download the original outputs.</p></header>
+<div class="publication-layout"><article class="reading-copy publication-copy">
+<section><h2>Run the reference calculations</h2><ol><li>Clone the repository and run <code>npm ci</code>.</li><li>Run <code>npm test</code> to check the numerical and snapshot contracts.</li><li>Run <code>node scripts/run-validation.js</code> for the Float64 suite. Use <code>npm run dev</code> for the interactive tests.</li></ol><pre><code>git clone https://github.com/MindqueBlast/black-hole-raytracer.git
+cd black-hole-raytracer
+npm ci
+npm test
+node scripts/run-validation.js
+npm run dev</code></pre><p>Use Node.js 22.12+ on the Node 22 LTS line. The lockfile pins Three.js 0.185.1 and Vite 8.1.2. The spatial model ID is <code>schwarzschild-cartesian-v1</code>.</p></section>
+<section><h2>Recreate the browser measurements</h2><p>Open the <a href="/lab.html">Research Lab</a>, run the CPU/GPU probe, and export JSON or CSV. The saved probe used identical rounded Float32 launch states, a same-step CPU comparison, and a finer Float64 calculation. Record browser and GPU details alongside new runs.</p><p>For the image-plane conservation maps, <a href="/observe.html">open Observe</a> and import the <a href="/research/F1-render.json" download>Figure 1 snapshot JSON</a>. Select the energy or angular momentum diagnostic and export a PNG. Color corresponds to maximum sampled invariant drift, including exhausted rays. Diagnostic mode disables disk emission.</p></section>
+<section><h2>References</h2><ul><li>Walters and Forbes (2014). <a href="https://doi.org/10.1093/mnras/stu1620">Rotating gravitational lenses: a kinematic approach</a>.</li><li>Luminet (1979). <a href="https://ui.adsabs.harvard.edu/abs/1979A%26A....75..228L/abstract">Image of a spherical black hole with thin accretion disk</a>.</li><li>Sahu (2026). <a href="/research/Schwarzschild_Ray_Tracing.pdf">Schwarzschild Ray Tracing</a>.</li></ul></section></article>
+<aside class="publication-aside"><h2>Source and data</h2><ul><li><a href="https://github.com/MindqueBlast/black-hole-raytracer">Source repository</a></li><li><a href="/research/numeric-validation.json" download>Float64 reference JSON</a></li><li><a href="/research/browser-validation.json" download>Recorded browser JSON</a></li><li><a href="/research/refinement-checks.json" download>Refinement checks JSON</a></li><li><a href="/research/F1-render.json" download>Figure 1 settings</a></li><li><a href="/research/F4-energy.json" download>Energy map settings</a></li><li><a href="/research/F4-angular-momentum.json" download>Momentum map settings</a></li></ul></aside></div>
+</main>
+<footer class="site-footer"><a href="/">Black Hole Observatory</a><div><a href="/reproducibility.html">Reproduce the results</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub</a></div></footer>
+<script type="module" src="/src/platform.js"></script>
+</body></html>
