@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use the software, cite it using this file. To cite the manuscript, use preferred-citation."
+title: Black Hole Observatory
+type: software
+authors:
+  - family-names: Sahu
+    given-names: Aaditya Bhaumik
+version: 1.0.0
+date-released: "2026-12-28"
+repository-code: https://github.com/MindqueBlast/black-hole-raytracer
+url: https://black-hole-raytracer.vercel.app/
+abstract: "An interactive Schwarzschild spatial null-geodesic renderer with a photon trajectory explorer and numerical validation tools."
+keywords:
+  - Schwarzschild spacetime
+  - ray tracing
+  - computational astrophysics
+  - numerical validation
+preferred-citation:
+  type: unpublished
+  title: Schwarzschild Ray Tracing
+  authors:
+    - family-names: Sahu
+      given-names: Aaditya Bhaumik
+  year: 2026
+  month: 12
+  url: https://black-hole-raytracer.vercel.app/research.html
