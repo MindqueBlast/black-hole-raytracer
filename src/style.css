@@ -1356,7 +1356,6 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;background:var(--ac
 @keyframes status-pulse {0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes guide-reveal {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
   .view-heading{animation:page-in 420ms var(--ease-out) both}
   .view-toolbar{animation:page-in 420ms 45ms var(--ease-out) both}
   .canvas-container{animation:data-enter 550ms 70ms var(--ease-out) both;transition:border-color 220ms var(--ease-out),box-shadow 300ms var(--ease-out)}

@@ -8,13 +8,20 @@
 <meta name="description" content="An interactive WebGL instrument for Schwarzschild ray tracing, camera control, and conservation diagnostics.">
 <link rel="canonical" href="https://black-hole-raytracer.vercel.app/observe.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Observe">
+<meta property="og:title" content="Observe | Black Hole Observatory">
 <meta property="og:description" content="An interactive WebGL instrument for Schwarzschild ray tracing, camera control, and conservation diagnostics.">
 <meta property="og:url" content="https://black-hole-raytracer.vercel.app/observe.html">
 <meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
 <meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
 <meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
+<meta property="og:site_name" content="Black Hole Observatory">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Observe | Black Hole Observatory">
+<meta name="twitter:description" content="An interactive WebGL instrument for Schwarzschild ray tracing, camera control, and conservation diagnostics.">
+<meta name="twitter:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta name="twitter:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
     <script>
       (function () {
         try {
@@ -31,7 +38,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
   </head>
   <body class="platform observatory-page">
     <div id="app" class="app-shell">
@@ -44,7 +51,7 @@
 <button class="btn btn-secondary" id="btn-help">Help</button><button class="btn btn-secondary" id="toggle-controls" aria-expanded="true" aria-controls="instrument-controls">Hide controls</button><button class="btn btn-secondary" id="share-scene">Share scene</button><button class="btn btn-secondary" id="import-scene">Import JSON</button><input type="file" id="scene-file" accept=".json,application/json" hidden><button class="btn btn-secondary" id="btn-export-metadata">Snapshot JSON</button><button class="btn btn-secondary" id="btn-export-print">Large PNG</button><button class="btn btn-primary" id="btn-export" data-tour="export">Snapshot</button></div>
 <dialog id="share-dialog" aria-labelledby="share-title"><form method="dialog"><button class="action">Close</button></form><h2 id="share-title">Share this scene</h2><label for="scene-link">Scene URL</label><input type="url" id="scene-link" readonly><button class="action primary" id="copy-scene">Copy link</button><p id="share-feedback" role="status"></p></dialog>
 
-      <main class="app-main" id="page-main">
+      <main class="app-main" id="page-main" tabindex="-1">
         <section class="viewport-panel" data-tour="viewport" aria-label="Observation viewport">
           <div class="view-heading"><div><h1>Observe</h1><p>Schwarzschild ray tracer</p></div><div class="view-heading-actions"><div class="viewport-presets" data-tour="presets">
               <button type="button" class="preset-btn active" id="preset-reference">Reference</button>
