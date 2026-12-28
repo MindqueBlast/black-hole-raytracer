@@ -81,8 +81,7 @@ let camTilt = THREE.MathUtils.degToRad(8);
 const minTilt = -1.48;
 const maxTilt = 1.48;
 
-let isDragging = false;
-let prevMousePos = { x: 0, y: 0 };
+let drag = null;
 
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -317,56 +316,32 @@ canvas.addEventListener('keydown', event => {
   markDirty();
 });
 
-canvas.addEventListener('mousedown', (e) => {
-  isDragging = true;
-  prevMousePos.x = e.clientX;
-  prevMousePos.y = e.clientY;
+canvas.addEventListener('pointerdown', event => {
+  if (drag || !event.isPrimary || event.button !== 0) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  canvas.setPointerCapture(event.pointerId);
 });
 
-window.addEventListener('mouseup', () => {
-  isDragging = false;
-});
-
-window.addEventListener('mousemove', (e) => {
-  if (!isDragging) return;
-  const dx = e.clientX - prevMousePos.x;
-  const dy = e.clientY - prevMousePos.y;
-  camOrbit += dx * 0.005;
+canvas.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  const directTouch = event.pointerType === 'touch';
+  camOrbit += dx * (directTouch ? 0.008 : 0.005);
+  if (!directTouch) camTilt = THREE.MathUtils.clamp(camTilt - dy * 0.005, minTilt, maxTilt);
   uniforms.uCameraOrbit.value = camOrbit;
-  camTilt -= dy * 0.005;
-  camTilt = Math.max(minTilt, Math.min(maxTilt, camTilt));
   uniforms.uCameraTilt.value = camTilt;
   syncTiltReadout();
-  prevMousePos.x = e.clientX;
-  prevMousePos.y = e.clientY;
   markDirty();
 });
 
-canvas.addEventListener('touchstart', (e) => {
-  if (e.touches.length !== 1) return;
-  isDragging = true;
-  prevMousePos.x = e.touches[0].clientX;
-  prevMousePos.y = e.touches[0].clientY;
-}, { passive: true });
-
-['touchend', 'touchcancel'].forEach(event => window.addEventListener(event, () => {
-  isDragging = false;
-}));
-
-window.addEventListener('touchmove', (e) => {
-  if (!isDragging || e.touches.length !== 1) return;
-  const dx = e.touches[0].clientX - prevMousePos.x;
-  const dy = e.touches[0].clientY - prevMousePos.y;
-  camOrbit += dx * 0.008;
-  uniforms.uCameraOrbit.value = camOrbit;
-  camTilt -= dy * 0.008;
-  camTilt = Math.max(minTilt, Math.min(maxTilt, camTilt));
-  uniforms.uCameraTilt.value = camTilt;
-  syncTiltReadout();
-  prevMousePos.x = e.touches[0].clientX;
-  prevMousePos.y = e.touches[0].clientY;
-  markDirty();
-}, { passive: true });
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(name, event => {
+    if (drag?.id === event.pointerId) drag = null;
+  });
+}
 
 resButtons.forEach((btn) => {
   btn.addEventListener('click', (e) => {
