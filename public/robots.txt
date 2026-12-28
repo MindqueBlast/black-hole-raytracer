@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://black-hole-raytracer.vercel.app/sitemap.xml

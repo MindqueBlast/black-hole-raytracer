@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
 <title>Black Hole Observatory</title>
 <meta name="description" content="Trace light around a Schwarzschild black hole and explore the numerical experiments behind the render.">
 <link rel="canonical" href="https://black-hole-raytracer.vercel.app/">
@@ -14,7 +14,14 @@
 <meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
 <meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
 <meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
+<meta property="og:site_name" content="Black Hole Observatory">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Black Hole Observatory">
+<meta name="twitter:description" content="Trace light around a Schwarzschild black hole and explore the numerical experiments behind the render.">
+<meta name="twitter:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta name="twitter:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
 <script>try {const p=localStorage.getItem('bho-theme')||'system';document.documentElement.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;} catch {}</script>
 
 </head><body class="platform ">
@@ -28,7 +35,7 @@
 if (location.hash === '#observe' || location.search.includes('scene=')) location.replace('/observe.html'+location.search);
 if (location.hash === '#research-lab') location.replace('/lab.html'+location.search);
 </script>
-<main id="page-main" class="home-main">
+<main id="page-main" class="home-main" tabindex="-1">
   <section class="home-hero" aria-labelledby="hero-title">
     <figure class="hero-render"><img src="/research/F1-render.png" width="1381" height="799" alt="A bright, inclined disk curves around the dark capture shadow of a Schwarzschild black hole" fetchpriority="high"></figure>
     <div class="hero-copy">
