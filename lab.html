@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<title>Research Lab | Black Hole Observatory</title>
+<meta name="description" content="Compare live browser experiments with recorded Schwarzschild ray tracing validations.">
+<link rel="canonical" href="https://black-hole-raytracer.vercel.app/lab.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Research Lab">
+<meta property="og:description" content="Compare live browser experiments with recorded Schwarzschild ray tracing validations.">
+<meta property="og:url" content="https://black-hole-raytracer.vercel.app/lab.html">
+<meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
+<meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
+<meta name="twitter:card" content="summary_large_image">
+<script>try {const p=localStorage.getItem('bho-theme')||'system';document.documentElement.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;} catch {}</script>
+
+</head><body class="platform ">
+<a class="skip-link" href="#page-main">Skip to content</a>
+<header class="site-header">
+  <a class="site-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html">Observe</a><a href="/research.html">Research</a><a href="/lab.html" aria-current="page">Research Lab</a><a href="/trajectories.html">Trajectory Explorer</a><a href="/guide.html">Guide</a><a href="/reproducibility.html">Reproducibility</a></nav>
+  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="false">Dark</button></div>
+</header>
+<main id="page-main" class="layout-wrap content-main"><header class="page-heading"><h1>Research Lab</h1><p>Test the integrator against physical predictions, then compare your browser’s measurements with the recorded runs.</p></header>
+<section class="lab-archive" aria-labelledby="recorded-heading"><div><h2 id="recorded-heading">Recorded experiments</h2><p>These datasets accompany the manuscript and stay fixed when you run new measurements.</p></div><div class="button-row"><a class="action" href="/research/numeric-validation.json" download>Float64 JSON</a><a class="action" href="/research/browser-validation.json" download>Browser JSON</a><a class="action" href="/research/refinement-checks.json" download>Refinement JSON</a></div></section>
+<section class="lab-explanations" aria-label="What each test measures">
+<details><summary>T1 · Straight-line limit</summary><p>With gravity disabled, a ray should stay at its starting transverse coordinate. The expected maximum deviation is zero.</p></details>
+<details><summary>T2 · Deflection and residual</summary><p>The first plot compares the measured angle with 4M/b. The log–log residual plot should approach slope −2 as b/M grows.</p></details>
+<details><summary>T3 · Capture threshold</summary><p>Each point records capture or escape. The vertical reference marks 3√3 M. An extremely narrow bisection bracket says how finely the numerical boundary was located.</p></details>
+<details><summary>T5 · RK4 convergence</summary><p>A slope near four on the log–log error plot means halving the step scale reduces leading global error by roughly a factor of sixteen over the tested range.</p></details>
+<details><summary>P2.7 · CPU/GPU probe</summary><p>The same rounded launches are integrated on the GPU, on the CPU with matching step rules, and with a finer CPU baseline. Angle errors apply to pairs of escaped rays.</p></details>
+</section>
+<section class="research-lab" id="research-lab" aria-labelledby="lab-title">
+        <header class="lab-heading"><div><h2 id="lab-title">Live browser measurements</h2><p>Run a test on this device to create a fresh result.</p></div><a class="btn btn-secondary" href="/observe.html">Back to viewport ↗</a></header>
+        <section class="validation-workspace" id="validation-panel">
+
+              <div class="validation-command"><p>The reference tests use Float64 with M = 0.5 and r? = 1. Changing the scene mass does not change the tests.</p>
+              <p id="precision-report" class="font-mono"></p>
+              <div class="validation-buttons">
+                <button class="btn btn-secondary" data-test="straightness">T1 Straightness</button>
+                <button class="btn btn-secondary" data-test="deflection">T2 Deflection</button>
+                <button class="btn btn-secondary" data-test="captureThreshold">T3 Capture</button>
+                <button class="btn btn-secondary" data-test="convergence">T5 Convergence</button>
+                <button class="btn btn-secondary" id="run-all-tests">Run numeric suite</button>
+                <button class="btn btn-secondary" id="run-crosscheck">CPU/GPU probe</button>
+                <button class="btn btn-secondary" id="cancel-validation" disabled>Cancel</button>
+              </div>
+              <progress id="validation-progress" max="1" value="0"></progress>
+              <p id="validation-status" role="status">Ready</p>
+
+              <div class="validation-buttons"><button class="btn btn-secondary" id="validation-json" disabled>Export JSON</button><button class="btn btn-secondary" id="validation-csv" disabled>Export CSV</button></div>
+            </div><div class="validation-output"><h3>Measurement results</h3><p class="validation-placeholder">Choose a test to see its values and plots.</p><div id="validation-results"></div></div></section>
+      </section>
+</main>
+<footer class="site-footer"><a href="/">Black Hole Observatory</a><div><a href="/reproducibility.html">Reproduce the results</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub</a></div></footer>
+<script type="module" src="/src/lab.js"></script>
+</body></html>

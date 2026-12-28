@@ -1,4 +1,4 @@
-# Schwarzschild Black Hole Ray-Tracer
+# Black Hole Observatory
 
 Interactive WebGL visualization of a **Schwarzschild** black hole with a thin
 accretion disk, backed by an independent CPU reference integrator and analytic
@@ -12,7 +12,7 @@ general-relativistic radiative-transfer code.
 ## Quick start
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -68,8 +68,10 @@ Details, assumptions, and citations: [docs/physics.md](docs/physics.md).
    - resolution scale and pixel size
    - presentation-only fields (swirl, blackbody scale, time)
 
-Restore a run by setting the physical fields in the UI (or wiring them into
-uniforms). Presentation fields affect appearance but not the geodesic ODE.
+Use **Import JSON** in Observe to load either format of the Schwarzschild v1 sidecar.
+**Share scene** creates a URL that opens paused at the saved time.
+**Large PNG** renders a 2,400-pixel long edge on demand. Its sidecar retains the
+scene scale and records the actual output resolution.
 
 ## Tests
 
@@ -105,7 +107,7 @@ project’s license.
 
 ## Research validation lab
 
-The simulator now includes the work-plan T1/T2/T3/T5 float64 experiments,
+The Research Lab includes the work-plan T1/T2/T3/T5 float64 experiments,
 with worker progress, result export and downloadable plots. Rendering offers
 T4 energy and angular momentum maps; the lab also has a GPU/CPU angle and
 termination probe. The interface displays lengths in Schwarzschild radii;
@@ -115,3 +117,15 @@ Run `node scripts/run-validation.js` to reproduce the numeric measurements
 and SVGs in `docs/research-results/`. See [work-plan audit](docs/work-plan-audit.md)
 for the status of each requirement, numerical conventions, and unverified
 GPU experiments.
+
+
+## Site routes
+
+The Vite build emits Home, Observe, Research, Research Lab, Trajectory Explorer,
+Guide, and Reproducibility as static pages. The original renderer and benchmark
+parameters are preserved. The explorer collects actual RK4 coordinates with a
+worker and labels the ideal prediction separately from the finite numeric result.
+
+The Research page serves the December 2026 manuscript and original datasets.
+Add verified arXiv and DOI links in `src/publication.js` when those records exist,
+and update the BibTeX download when publication details change.

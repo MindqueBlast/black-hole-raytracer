@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<title>Trajectory Explorer | Black Hole Observatory</title>
+<meta name="description" content="Integrate individual photon paths around a Schwarzschild black hole and compare them with the effective potential.">
+<link rel="canonical" href="https://black-hole-raytracer.vercel.app/trajectories.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trajectory Explorer">
+<meta property="og:description" content="Integrate individual photon paths around a Schwarzschild black hole and compare them with the effective potential.">
+<meta property="og:url" content="https://black-hole-raytracer.vercel.app/trajectories.html">
+<meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
+<meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
+<meta name="twitter:card" content="summary_large_image">
+<script>try {const p=localStorage.getItem('bho-theme')||'system';document.documentElement.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;} catch {}</script>
+
+</head><body class="platform ">
+<a class="skip-link" href="#page-main">Skip to content</a>
+<header class="site-header">
+  <a class="site-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html">Observe</a><a href="/research.html">Research</a><a href="/lab.html">Research Lab</a><a href="/trajectories.html" aria-current="page">Trajectory Explorer</a><a href="/guide.html">Guide</a><a href="/reproducibility.html">Reproducibility</a></nav>
+  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="false">Dark</button></div>
+</header>
+<main id="page-main" class="layout-wrap content-main"><header class="page-heading"><h1>Trajectory Explorer</h1><p>Follow one incoming photon. Small changes in its impact parameter decide whether it escapes or crosses the horizon.</p></header>
+<div class="trajectory-layout">
+  <section class="trajectory-plot" aria-labelledby="path-heading">
+    <div class="plot-heading"><h2 id="path-heading">Photon path</h2><div class="plot-actions"><label for="trajectory-scale" class="visually-hidden">Path extent</label><select id="trajectory-scale"><option value="8">Near view</option><option value="28">Full launch</option></select><button class="action compact" id="export-path" disabled>Export SVG</button></div></div>
+    <div id="path-plot" class="plot-stage"><p>Calculating the first ray…</p></div>
+    <div class="plot-legend" aria-label="Path legend"><span class="horizon-key">Horizon · 1 rₛ</span><span class="photon-key">Photon sphere · 1.5 rₛ</span><span class="isco-key">ISCO · 3 rₛ</span></div>
+    <label for="path-position" class="scrub-label">Position along the computed path</label><input id="path-position" type="range" min="0" max="1" value="0" disabled>
+  </section>
+  <aside class="trajectory-controls" aria-labelledby="ray-settings"><h2 id="ray-settings">Launch settings</h2>
+    <div class="range-heading"><label for="impact-slider">Impact parameter <i>b</i>/rₛ</label><input id="impact-number" type="number" min=".5" max="12" step="any" value="2.64807621135" aria-label="Impact parameter b divided by Schwarzschild radius"></div>
+    <input id="impact-slider" type="range" min=".5" max="12" step=".001" value="2.648">
+    <div class="button-row presets"><button class="action compact" data-offset="-.0001">Below critical</button><button class="action compact" data-offset="0">Critical</button><button class="action compact" data-offset=".0001">Above critical</button></div>
+    <label class="budget-label" for="trajectory-budget">Step budget</label><select id="trajectory-budget"><option value="1500">1,500 · short</option><option value="12000" selected>12,000 · standard</option><option value="60000">60,000 · extended</option></select>
+    <p id="trajectory-status" class="technical" role="status">Calculating…</p>
+    <dl class="measurements" id="trajectory-results"></dl>
+    <p class="plot-note">Float64 RK4 · launch x = −24 rₛ · step scale ε = 0.005. Drift measures the numerical invariants along the computed ray.</p><p class="plot-note">The exact critical ray from infinity approaches the photon sphere. At finite precision, an integration at critical b can instead cross the horizon, escape, or reach its step budget.</p>
+  </aside>
+  <section class="potential-panel" aria-labelledby="potential-heading"><div class="plot-heading"><h2 id="potential-heading">Effective potential</h2><button class="action compact" id="export-potential" disabled>Export SVG</button></div>
+  <div id="potential-plot" class="plot-stage"></div><p class="plot-note">The horizontal line marks normalized photon energy. An intersection gives an analytical turning point. The moving dot shows the radius of the selected numerical sample when it lies within the plot. The ISCO is a reference for massive circular orbits.</p></section>
+</div>
+</main>
+<footer class="site-footer"><a href="/">Black Hole Observatory</a><div><a href="/reproducibility.html">Reproduce the results</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub</a></div></footer>
+<script type="module" src="/src/trajectory-page.js"></script>
+</body></html>
