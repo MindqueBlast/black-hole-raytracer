@@ -9,14 +9,12 @@ import {
   VALIDATED_CAM_OVER_M,
 } from './physics/model.js';
 import { buildExportMetadata } from './physics/exportSchema.js';
-import { initValidation } from './ui/validation.js';
+import { initObservation } from './ui/observation.js';
+import { downloadBlob } from './ui/download.js';
 import { criticalImpactParameter } from './physics/geodesic.js';
-import { initTheme } from './ui/theme.js';
 import { initTour } from './ui/tour.js';
 import { initWorkbench } from './ui/workbench.js';
-import { initMotion } from './ui/motion.js';
 import { showToast } from './ui/toast.js';
-import './style.css';
 
 const canvas = document.getElementById('raytracer-canvas');
 const container = document.getElementById('canvas-container');
@@ -145,7 +143,7 @@ function resizeCanvas() {
   canvas.style.height = `${height}px`;
   uniforms.uResolution.value.set(scaledWidth, scaledHeight);
   if (infoResolution) {
-    infoResolution.textContent = `${scaledWidth} × ${scaledHeight}`;
+    infoResolution.textContent = `${scaledWidth} x ${scaledHeight}`;
   }
   if (infoScale) infoScale.textContent = String(renderScale);
   markDirty();
@@ -185,7 +183,7 @@ function updateHudValues() {
   }
 
   const tiltLabel = `${tilt}°`;
-  const diskLabel = `${(sceneState.diskInner / (2 * sceneState.mass)).toFixed(1)} – ${(sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1)}`;
+  const diskLabel = `${(sceneState.diskInner / (2 * sceneState.mass)).toFixed(1)} - ${(sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1)}`;
   const rs = 2.0 * sceneState.mass;
   const rph = 3.0 * sceneState.mass;
   const risco = 6.0 * sceneState.mass;
@@ -307,6 +305,18 @@ function syncTiltReadout() {
   if (infoCamOrbit) infoCamOrbit.textContent = `${camOrbit.toFixed(2)} rad`;
 }
 
+canvas.addEventListener('keydown', event => {
+  const change = { ArrowLeft: [-.06, 0], ArrowRight: [.06, 0], ArrowUp: [0, .035], ArrowDown: [0, -.035] }[event.key];
+  if (!change) return;
+  event.preventDefault();
+  camOrbit += change[0];
+  camTilt = THREE.MathUtils.clamp(camTilt + change[1], minTilt, maxTilt);
+  uniforms.uCameraOrbit.value = camOrbit;
+  uniforms.uCameraTilt.value = camTilt;
+  syncTiltReadout();
+  markDirty();
+});
+
 canvas.addEventListener('mousedown', (e) => {
   isDragging = true;
   prevMousePos.x = e.clientX;
@@ -339,9 +349,9 @@ canvas.addEventListener('touchstart', (e) => {
   prevMousePos.y = e.touches[0].clientY;
 }, { passive: true });
 
-window.addEventListener('touchend', () => {
+['touchend', 'touchcancel'].forEach(event => window.addEventListener(event, () => {
   isDragging = false;
-});
+}));
 
 window.addEventListener('touchmove', (e) => {
   if (!isDragging || e.touches.length !== 1) return;
@@ -426,7 +436,7 @@ function setPaused(next) {
     btnPlayPause.title = 'Play simulation';
     if (playPauseLabel) playPauseLabel.textContent = 'Play';
     if (pauseBadge) pauseBadge.hidden = false;
-    fpsCounter.textContent = '—';
+    fpsCounter.textContent = '-';
   } else {
     playIcon.classList.add('hidden');
     pauseIcon.classList.remove('hidden');
@@ -456,7 +466,7 @@ function updateScienceWarnings(sceneState) {
   }
   if (sceneState.cameraDist < VALIDATED_CAM_OVER_M * sceneState.mass) {
     warnings.push(
-      `Camera is closer than ${VALIDATED_CAM_OVER_M}M — Euclidean sky directions have larger O(M/r_cam) error.`
+      `Camera is closer than ${VALIDATED_CAM_OVER_M}M - Euclidean sky directions have larger O(M/r_cam) error.`
     );
   }
   if (
@@ -498,23 +508,20 @@ function currentExportMetadata() {
   });
 }
 
-function downloadBlob(filename, blob) {
-  const link = document.createElement('a');
-  link.download = filename;
-  link.href = URL.createObjectURL(blob);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(link.href);
-}
-
 let lastSnapshot = null;
-btnExport.addEventListener('click', () => {
+function exportImage(large = false) {
+  const width = uniforms.uResolution.value.x;
+  const height = uniforms.uResolution.value.y;
+  const factor = large ? 2400 / Math.max(width, height) : 1;
   try {
+    if (large) {
+      renderer.setSize(Math.round(width * factor), Math.round(height * factor), false);
+      uniforms.uResolution.value.set(canvas.width, canvas.height);
+    }
     renderer.render(scene, camera);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const base = 'schwarzschild-raytrace-' + timestamp;
-    lastSnapshot = { base, meta: currentExportMetadata() };
+    lastSnapshot = { base, meta: { ...currentExportMetadata(), exportPixelScale: factor } };
     canvas.toBlob(blob => {
       if (!blob) { showToast('PNG encode failed.', { tone: 'danger' }); return; }
       downloadBlob(base + '.png', blob);
@@ -523,8 +530,16 @@ btnExport.addEventListener('click', () => {
   } catch (err) {
     console.error(err);
     showToast('Snapshot failed.', { tone: 'danger' });
+  } finally {
+    if (large) {
+      renderer.setSize(width, height, false);
+      uniforms.uResolution.value.set(width, height);
+      markDirty();
+    }
   }
-});
+}
+btnExport.addEventListener('click', () => exportImage());
+document.getElementById('btn-export-print').addEventListener('click', () => exportImage(true));
 document.getElementById('btn-export-metadata').addEventListener('click', () => {
   if (!lastSnapshot) { showToast('Take a PNG snapshot first.', {tone:'danger'}); return; }
   downloadBlob(lastSnapshot.base + '.json', new Blob([JSON.stringify(lastSnapshot.meta,null,2)], {type:'application/json'}));
@@ -540,16 +555,48 @@ diagnosticMode.addEventListener('change', () => {
   document.getElementById('drift-legend').hidden = uniforms.uDiagnostic.value === 0;
   markDirty();
 });
-initValidation({renderer, scene, camera, uniforms, markDirty, downloadBlob});
-initTheme();
 initWorkbench();
-initMotion();
 initTour({ helpButton: btnHelp });
 
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeCanvas).observe(container);
 applyPreset('reference');
+
+function applyConfiguration(config) {
+  setActivePresetButton(null);
+  sliderMass.value = config.mass;
+  sliderDiskInner.value = config.inner.toFixed(1);
+  sliderDiskOuter.value = config.outer.toFixed(1);
+  sliderTilt.value = THREE.MathUtils.radToDeg(config.tilt);
+  toggleDoppler.checked = config.doppler;
+  toggleHorizonOff.checked = !config.horizon;
+  camOrbit = config.orbit;
+  uniforms.uCameraOrbit.value = camOrbit;
+  updateHudValues();
+  inputMass.value = sliderMass.value;
+  inputDiskInner.value = sliderDiskInner.value;
+  inputDiskOuter.value = sliderDiskOuter.value;
+  camTilt = config.tilt;
+  uniforms.uCameraTilt.value = camTilt;
+  syncTiltReadout();
+  toggleDoppler.dispatchEvent(new Event('change'));
+  toggleHorizonOff.dispatchEvent(new Event('change'));
+  diagnosticMode.value = config.mode;
+  diagnosticMode.dispatchEvent(new Event('change'));
+  renderScale = config.scale;
+  resButtons.forEach(button => button.classList.toggle('active', Number(button.dataset.scale) === renderScale));
+  accumulatedTime = config.time;
+  uniforms.uTime.value = config.time;
+  setPaused(true);
+  resizeCanvas();
+}
+
+initObservation({ currentExportMetadata, applyConfiguration });
+canvas.addEventListener('webglcontextlost', () => {
+  setPaused(true);
+  document.getElementById('viewport-error').hidden = false;
+});
 
 function animate() {
   requestAnimationFrame(animate);
@@ -570,7 +617,7 @@ function animate() {
   const time = performance.now();
   if (time >= lastFpsUpdate + 1000) {
     const fps = Math.round((frameCount * 1000) / (time - lastFpsUpdate));
-    fpsCounter.textContent = isPaused ? '—' : String(fps);
+    fpsCounter.textContent = isPaused ? '-' : String(fps);
     frameCount = 0;
     lastFpsUpdate = time;
   }

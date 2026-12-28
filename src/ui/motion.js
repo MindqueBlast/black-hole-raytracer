@@ -20,7 +20,7 @@ export function initMotion() {
     const link=event.target.closest?.('a[href]');
     if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.download||link.target&&link.target!=='_self'||reduced())return;
     const url=new URL(link.href,location.href);
-    if(url.origin!==location.origin||url.pathname===location.pathname||!['/','/guide.html'].includes(url.pathname))return;
+    if(url.origin!==location.origin||url.pathname===location.pathname||!['/','/observe.html','/research.html','/lab.html','/trajectories.html','/guide.html','/reproducibility.html'].includes(url.pathname))return;
     event.preventDefault();
     if(navigating)return;
     navigating=true;
@@ -47,26 +47,4 @@ export function initMotion() {
       ],{duration:260});
     });
   });
-  const nav = [...document.querySelectorAll('.workspace-link')];
-  const setCurrent = id => nav.forEach(link => {
-    const active = link.hash === '#'+id;
-    if(active) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
-  });
-  const lab=document.querySelector('#research-lab');
-  if(lab){
-    const updateNav=()=>setCurrent(lab.getBoundingClientRect().top<innerHeight*.45?'research-lab':'observe');
-    let queued=false;
-    window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;updateNav()})}},{passive:true});
-    window.addEventListener('resize',updateNav); updateNav();
-    if('IntersectionObserver' in window){
-      const observer=new IntersectionObserver(entries=>{
-        for(const e of entries) if(e.isIntersecting){
-          motion(e.target,[{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:480});
-          observer.unobserve(e.target);
-        }
-      },{threshold:.12});
-      observer.observe(lab);
-    }
-  }
 }
