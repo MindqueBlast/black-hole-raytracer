@@ -60,7 +60,7 @@
             </div></div></div>
           <div class="view-toolbar"><div class="field">
                   <label for="diagnostic-mode">Render mode</label>
-                  <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 - energy drift |�C|</option><option value="2">T4 - angular momentum drift</option></select>
+                  <select id="diagnostic-mode"><option value="0">Physical render</option><option value="1">T4 - energy drift |&Delta;C|</option><option value="2">T4 - angular momentum drift</option></select>
 
                 </div><div class="action-row">
                   <button type="button" class="btn btn-secondary" id="btn-play-pause" title="Pause simulation">
@@ -78,7 +78,7 @@
 <button class="fullscreen-control" id="fullscreen-view" aria-pressed="false">Fullscreen</button>
 <div class="viewport-error" id="viewport-error" role="alert" hidden><h2>Live rendering is unavailable</h2><p>WebGL 2 could not start or lost its context. <a href="/research/F1-render.png">Open a recorded render</a> or reload to try again.</p></div>
             <canvas tabindex="0" aria-describedby="canvas-instructions" id="raytracer-canvas" aria-label="Black hole ray-traced view"></canvas>
-            <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10?1�</span><span>10?6</span><span>10�</span></div><p class="field-help">Largest sampled drift along each ray. The disk is off; rays that run out of steps are included.</p></div>
+            <div id="drift-legend" hidden><div class="drift-scale"></div><div class="drift-labels"><span>10<sup>&minus;12</sup></span><span>10<sup>&minus;6</sup></span><span>10<sup>0</sup></span></div><p class="field-help">Largest sampled drift along each ray. The disk is off; rays that run out of steps are included.</p></div>
 
 
 
@@ -174,7 +174,7 @@
                     </div>
                   </div>
                   <input type="range" id="slider-disk-outer" min="7.5" max="50" step="0.1" value="7.5" />
-                  <p class="field-help">Clamped to inner � 3rₛ (ISCO). Range: <span class="font-mono" id="val-disk-range">3.0 - 7.5</span></p>
+                  <p class="field-help">Inner radius is at least 3 r<sub>s</sub> (ISCO). Range: <span class="font-mono" id="val-disk-range">3.0 - 7.5</span></p>
                 </div>
                 <label class="toggle-row" for="toggle-doppler">
                   <span>Circular-orbit Doppler</span>
@@ -248,7 +248,7 @@
             <details class="science-details">
               <summary>Model notes</summary>
               <p>
-                The spatial equation is <code>a = -3 M h� p / r5</code>. The disk uses circular-orbit frequency shifts and a temperature-based color model, not full radiative transfer. The CPU tests classify capture, escape, and exhausted rays; the GPU handles disk intersections. See
+                The spatial equation is <code>a = -3 M h<sup>2</sup> p / r<sup>5</sup></code>. The disk uses circular-orbit frequency shifts and a temperature-based color model, not full radiative transfer. The CPU tests classify capture, escape, and exhausted rays; the GPU handles disk intersections. See
                 <a href="/guide.html">Astrophysics Guide</a> or <code>docs/physics.md</code>.
               </p>
             </details>

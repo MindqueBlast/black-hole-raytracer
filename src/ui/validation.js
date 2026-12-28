@@ -96,7 +96,7 @@ export function initValidation(ctx){
   function reportPrecision(renderer) {
     const gl=renderer.getContext(), precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
     precisionInfo={precisionBits:precision?.precision??0,rangeMin:precision?.rangeMin,rangeMax:precision?.rangeMax};
-    el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; float32 unit roundoff � 6x10?8 (spacing � 1.2x10?7).';
+    el('precision-report').textContent='Fragment highp: '+precisionInfo.precisionBits+' fractional bits; Float32 unit roundoff \u2248 6 \u00d7 10\u207b\u2078 (spacing \u2248 1.2 \u00d7 10\u207b\u2077).';
   }
   el('precision-report').textContent='Fragment precision is measured when you run the GPU probe.';
   const summaryLabels={maxDeviation:'Max deviation',expected:'Expected',fittedExponent:'Fitted exponent',lastPairExponent:'Last pair exponent',expectedExponent:'Expected exponent',extrapolatedCoefficient:'Extrapolated coefficient',expectedCoefficient:'Expected coefficient',relativeError:'Relative error',bracketWidth:'Bracket width',completed:'Bisections',bc:'Critical b',exact:'Analytic b',reference:'Reference',order:'Measured order',sameStepOutcomeMismatches:'Same-step disagreements',referenceOutcomeMismatches:'Reference disagreements',maxEscapedAngleError:'Max escape angle error (rad)'};
@@ -113,7 +113,7 @@ export function initValidation(ctx){
       const data=document.createElement('p');data.textContent=Object.entries(r.summary).map(([k,v])=>(summaryLabels[k]??k)+': '+fmt(v)).join(' · ');wrap.append(data);
       const graph=chart(r);
       const graphs=graph?[graph]:[];
-      if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'� - 4M/b (rad)',logx:true,logy:true}));
+      if(r.test==='T2') graphs.push(svgChart({series:[{label:'Residual',points:r.rows.map(x=>[x.bOverM,x.residual])}],xlabel:'b / M',ylabel:'\u03b1 - 4M/b (rad)',logx:true,logy:true}));
       for(let i=0;i<graphs.length;i++){
         const div=document.createElement('div');div.className='validation-chart';div.innerHTML=graphs[i];wrap.append(div);
         const btn=document.createElement('button');btn.className='btn btn-secondary';btn.textContent='Export plot SVG';btn.onclick=()=>downloadBlob(r.test+'-plot-'+(i+1)+'.svg',new Blob([graphs[i]],{type:'image/svg+xml'}));wrap.append(btn);
