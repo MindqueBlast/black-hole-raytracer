@@ -3,7 +3,7 @@
  * Tail integral restores the angle from each actual endpoint to infinity.
  */
 export function traceRay({ b, M = 0.5, eps = 0.005, D = 10000,
-  capStep = Math.max(1, b / 2), rCapture = 2 * M, maxSteps = 5_000_000 } = {}) {
+  capStep = Math.max(1, b / 2), rCapture = 2 * M, maxSteps = 5_000_000, onPoint } = {}) {
   if (![b,M,eps,D,capStep,rCapture,maxSteps].every(Number.isFinite) ||
       b <= 0 || M < 0 || eps <= 0 || D <= b || capStep <= 0 || rCapture < 0 || maxSteps < 1)
     throw new RangeError('Invalid reference ray parameters');
@@ -25,6 +25,7 @@ export function traceRay({ b, M = 0.5, eps = 0.005, D = 10000,
     return z*sum/96;
   };
   let status = 'exhausted';
+  onPoint?.(x, y, r);
   for (;steps<maxSteps;) {
     if (r <= rCapture) { status='captured'; break; }
     if (r >= initialR && x*vx+y*vy>0) { status='escaped'; break; }
@@ -41,6 +42,7 @@ export function traceRay({ b, M = 0.5, eps = 0.005, D = 10000,
     sweep += Math.atan2(x*yn-y*xn,x*xn+y*yn);
     x=xn; y=yn; r=Math.hypot(x,y); steps++;
     if(!Number.isFinite(r+vx+vy)) { status='invalid'; break; }
+    onPoint?.(x, y, r);
     hDrift=Math.max(hDrift, Math.abs((x*vy-y*vx-h0)/h0));
     cDrift=Math.max(cDrift, Math.abs((vx*vx+vy*vy)/2-M*h2/r**3-C0));
     transverse=Math.max(transverse,Math.abs(y-b));
