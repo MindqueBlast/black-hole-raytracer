@@ -1,0 +1,31 @@
+name: Publish Black Hole Observatory v1.0.0
+on:
+  push:
+    branches:
+      - release/v1.0.0-publish
+permissions:
+  contents: write
+concurrency:
+  group: release-v1.0.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify manuscript and create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: 7ec2aae7825907dc70056aaa240acb8908414fc2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd public/research
+          printf '%s  %s\n' c2726d34cbbd55e3a359cf676c7c2a92d42cdec6b14b02b6b7737e54ff1a2f82 Schwarzschild_Ray_Tracing.pdf | sha256sum --check
+          gh release create v1.0.0 \
+            Schwarzschild_Ray_Tracing.pdf numeric-validation.json browser-validation.json refinement-checks.json \
+            F1-render.json F4-energy.json F4-angular-momentum.json \
+            --target "$RELEASE_COMMIT" --title 'Black Hole Observatory v1.0.0' \
+            --notes-file ../../.github/release-v1.0.0.md
