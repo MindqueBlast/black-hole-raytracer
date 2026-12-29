@@ -1,12 +1,15 @@
-# Work-plan implementation audit (2026-12-13)
+# Research implementation and validation log (2026-12-13)
 
-Scope: the supplied five-phase work plan and monograph (especially Chapters V–IX,
-§§24–27). This records actual local implementation and measured results, not
-a claim that the student has passed the oral mastery gate.
+Scope: the five-phase research plan and monograph (Chapters V–IX, §§24–27).
+This log documents implementation, numerical measurements, and verification
+status as of December 13, 2026. Oral derivation checks are recorded separately
+from software validation.
 
-| Work-plan item | State | Evidence |
+## Initial verification status
+
+| Research milestone | State | Evidence |
 |---|---|---|
-| Phase 1 / M1–M9 | Student verification outstanding | Requires two clean cold derivations; software cannot certify this. |
+| Phase 1 / M1–M9 | Oral derivation checks outstanding | Two independent cold derivations required; not assessed by software tests. |
 | P2.1 precision | Implemented | Explicit highp float; runtime precision queried and included in JSON. Binary32 spacing at 1 is 2^-23 (~1.19e-7); roundoff is half that. Random-walk estimates are heuristic, not guarantees. |
 | P2.2 units | Implemented | UI length values in r_s; disk inner radius >= 3 r_s; internal geometric units and all conversions in snapshot sidecars. Scale changes with mass; normal geometry is homologous. |
 | P2.3 reference | Implemented and executed | Float64 scalar RK4 in src/physics/validation.js; bounded step and budget, h and C drift, actual endpoint tail correction, true asymptotic b. |
@@ -15,10 +18,10 @@ a claim that the student has passed the oral mastery gate.
 | P2.6 T4 | Implemented, source/build verified | Energy and relative angular momentum maps, shared logarithmic color legend, disk disabled, snapshot mode metadata. Runtime WebGL not verified. |
 | P2.7 cross-check | Implemented, source/build verified | GPU 1x1 RGBA8 probe and same launch float64 CPU comparison; fine-step reference alongside; outcome and wrapped outgoing angle. Runtime measurements outstanding. |
 | Phase 3 T1/T2/T3/T5 | Measured | docs/research-results/numeric-validation.json |
-| Phase 3 T4 | Pending runtime | Export both maps and metadata from the real WebGL device. |
+| Phase 3 T4 | Pending runtime | WebGL exports of both maps and accompanying metadata required. |
 | Phase 4 F2/F3/F5 | Generated | SVG plots in docs/research-results; residual is separate SVG. |
-| Phase 4 F1/F4 | Pending runtime | Inclined preset + Snapshot, then both T4 maps at same camera. Annotate F1 after inspecting actual features. |
-| Phase 5 paper | Not started | Methods and four CPU results available; do not report GPU claims without runtime data. |
+| Phase 4 F1/F4 | Pending runtime | Inclined scene and both T4 maps at identical camera settings; F1 annotation after visual inspection. |
+| Phase 5 paper | Not started | Methods and four CPU results available; GPU claims pending runtime data. |
 
 ## Measured defaults
 
@@ -28,8 +31,8 @@ a claim that the student has passed the oral mastery gate.
 - T3: b_c = 2.5980762113535762 r_s versus 2.598076211353316;
   relative difference 1.00165e-13, 51 actual bisections before binary64
   midpoint stagnation. Bracket width 4.44e-16 is not the physical error bound.
-  The observed agreement is for this run only; refine step and launch distance
-  to quantify systematic error before claiming twelve-digit accuracy.
+  The observed agreement is for this run only; refinement of step size and
+  launch distance is necessary to quantify systematic error.
 - T5: slope 3.9819981 (target 4) from five step scales; reference epsilon .0005.
 
 The work-plan launch listing assumes a unit horizontal velocity at finite radius;
@@ -51,9 +54,9 @@ The two conservation maps include exhausted rays and report max sampled
 local invariant drift, not trajectory error; bright rings are a hypothesis
 to test rather than an observation to assert without images.
 
-Both headless Chrome debugging and the in-app browser's localhost connection
-were unavailable in this environment. No GPU measurements are represented
-as completed. The site has not been deployed or pushed.
+At this initial verification stage, headless Chrome debugging and the browser's
+localhost connection were unavailable. GPU measurements and deployment were
+therefore still pending; subsequent production checks are recorded below.
 
 ## Reproduce
 
@@ -87,7 +90,8 @@ Fragment highp precision: 23 fractional bits, range exponent 127. GPU and
 fine Float64 reference agreed on all 14 outcomes. Same-step CPU/GPU disagreed
 for one rounded critical launch (CPU exhausted, GPU captured; fine reference
 captured). Max escaped-ray wrapped-angle difference vs fine reference:
-0.0011335001537282616 rad, at the +0.001 offset. Do not generalize to all rays.
+0.0011335001537282616 rad, at the +0.001 offset. This result is limited to the
+sampled launches.
 GPU log-encoded energy drift samples range approximately 2.32e-7 to 3.12e-6.
 The WebGL backend/hardware identity was not established.
 The browser showed both T4 modes, but snapshot delivery did not reach Downloads.
@@ -114,5 +118,6 @@ measure trajectory accuracy. No browser console errors were observed; the
 Three.js Clock deprecation warning is nonfatal. Browser validation records
 the precision and results, but hardware/driver identity remains unknown.
 
-The earlier pending states in the table are superseded for P2.4–P2.7,
-Phase 3 and Phase 4. Phase 1 oral mastery remains a student responsibility.
+The production checks supersede the initial pending states for P2.4–P2.7,
+Phase 3 and Phase 4. Phase 1 oral derivation checks remain separate from
+software validation.
