@@ -2,7 +2,7 @@
 
 Black Hole Observatory is an interactive WebGL ray tracer for a nonrotating Schwarzschild black hole surrounded by a thin accretion disk. It includes a Float64 trajectory explorer, a research lab, and the manuscript *Schwarzschild Ray Tracing* by Aaditya Bhaumik Sahu.
 
-[Open the observatory](https://black-hole-raytracer.vercel.app/) · [Read the manuscript](public/research/Schwarzschild_Ray_Tracing.pdf) · [Reproduce the results](https://black-hole-raytracer.vercel.app/reproducibility.html)
+[Open the observatory](https://black-hole-raytracer.vercel.app/) · [Read the manuscript](https://drive.google.com/file/d/1M1w9PsfgJK8wXn1WgnTWXu3TkcOpbuGz/view?usp=drive_link) · [Reproduce the results](https://black-hole-raytracer.vercel.app/reproducibility.html)
 
 ![Inclined accretion disk and capture shadow from the observatory renderer](public/research/F1-render.png)
 
@@ -34,7 +34,7 @@ In the recorded Float64 tests, the capture threshold differed from the analytica
 
 | Download | Contents |
 | --- | --- |
-| [Manuscript PDF](public/research/Schwarzschild_Ray_Tracing.pdf) | Final December 2026 manuscript |
+| [Manuscript PDF](https://drive.google.com/file/d/1M1w9PsfgJK8wXn1WgnTWXu3TkcOpbuGz/view?usp=drive_link) | Current manuscript on Google Drive |
 | [Numerical validation](docs/research-results/numeric-validation.json) | Archived Float64 tests |
 | [Browser validation](docs/research-results/browser-validation.json) | Archived browser tests and CPU/GPU comparison |
 | [Refinement checks](docs/research-results/refinement-checks.json) | Sensitivity to launch distance and step scale |
