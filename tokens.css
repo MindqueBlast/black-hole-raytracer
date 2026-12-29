@@ -1,4 +1,4 @@
-/* Hallmark — Workbench, warm instrument amber */
+/* Observatory design tokens */
 :root,[data-theme="dark"] {
 color-scheme:dark;
 --bg-app:oklch(14% .012 255);--bg-elevated:oklch(18% .014 255);--bg-panel:oklch(19.5% .014 255);--bg-muted:oklch(23.5% .019 255);--bg-canvas:oklch(7% .006 255);--bg-overlay:oklch(7% .012 255 / .72);
