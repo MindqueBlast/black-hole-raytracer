@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use the software, cite it using this file. To cite the manuscript, use preferred-citation."
+message: "If you use the software, cite it using this file. To cite the Hexagon preprint, use preferred-citation."
 title: Black Hole Observatory
 type: software
 authors:
@@ -16,11 +16,17 @@ keywords:
   - computational astrophysics
   - numerical validation
 preferred-citation:
-  type: unpublished
-  title: Schwarzschild Ray Tracing
+  type: report
+  title: "Schwarzschild Ray Tracing: Numerical Validation of Photon Orbits Near the Capture Threshold"
   authors:
     - family-names: Sahu
-      given-names: Aaditya Bhaumik
+      given-names: Aaditya
+  date-published: "2026-12-31"
   year: 2026
   month: 12
-  url: https://black-hole-raytracer.vercel.app/research.html
+  version: "1"
+  notes: "Hexagon preprint"
+  identifiers:
+    - type: other
+      value: "hexagon:2612.12532v1"
+  url: https://hexagonmath.org/2612.12532v1

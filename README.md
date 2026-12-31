@@ -1,8 +1,8 @@
 # Black Hole Observatory
 
-Black Hole Observatory is an interactive WebGL ray tracer for a nonrotating Schwarzschild black hole surrounded by a thin accretion disk. It includes a Float64 trajectory explorer, a research lab, and the manuscript *Schwarzschild Ray Tracing* by Aaditya Bhaumik Sahu.
+Black Hole Observatory is an interactive WebGL ray tracer for a nonrotating Schwarzschild black hole surrounded by a thin accretion disk. It includes a Float64 trajectory explorer, a research lab, and the research behind the Hexagon preprint *Schwarzschild Ray Tracing: Numerical Validation of Photon Orbits Near the Capture Threshold* by Aaditya Sahu.
 
-[Open the observatory](https://black-hole-raytracer.vercel.app/) · [Read the manuscript](https://drive.google.com/file/d/1M1w9PsfgJK8wXn1WgnTWXu3TkcOpbuGz/view?usp=drive_link) · [Reproduce the results](https://black-hole-raytracer.vercel.app/reproducibility.html)
+[Open the observatory](https://black-hole-raytracer.vercel.app/) · [Hexagon preprint](https://hexagonmath.org/2612.12532v1) · [Preprint PDF](https://hexagonmath.org/pdf/2612.12532v1) · [Reproduce the results](https://black-hole-raytracer.vercel.app/reproducibility.html)
 
 ![Inclined accretion disk and capture shadow from the observatory renderer](public/research/F1-render.png)
 
@@ -24,7 +24,7 @@ Vite prints the local development URL. Use `npm run preview` to serve the produc
 - **Observe** renders the scene with the GPU shader. Change the camera, disk, and diagnostic mode, then share a scene URL or export a PNG and its JSON sidecar. Import saved scene JSON to restore the camera and render settings.
 - **Trajectory Explorer** integrates a single photon path with Float64 RK4 and compares the numerical outcome with the theoretical capture threshold.
 - **Research Lab** runs live numerical checks and shows the archived results separately. Live tests provide downloadable JSON, CSV, and SVG plots.
-- **Research**, **Guide**, and **Reproducibility** contain the manuscript, figure gallery, model assumptions, and instructions.
+- **Research**, **Guide**, and **Reproducibility** link to the preprint and contain the figure gallery, model assumptions, and instructions.
 
 ## Research and reproducibility
 
@@ -34,7 +34,7 @@ In the recorded Float64 tests, the capture threshold differed from the analytica
 
 | Download | Contents |
 | --- | --- |
-| [Manuscript PDF](https://drive.google.com/file/d/1M1w9PsfgJK8wXn1WgnTWXu3TkcOpbuGz/view?usp=drive_link) | Current manuscript on Google Drive |
+| [Preprint PDF](https://hexagonmath.org/pdf/2612.12532v1) | Hexagon version 1, posted December 31, 2026 |
 | [Numerical validation](docs/research-results/numeric-validation.json) | Archived Float64 tests |
 | [Browser validation](docs/research-results/browser-validation.json) | Archived browser tests and CPU/GPU comparison |
 | [Refinement checks](docs/research-results/refinement-checks.json) | Sensitivity to launch distance and step scale |
@@ -44,4 +44,4 @@ The command `node scripts/run-validation.js` reproduces the numerical experiment
 
 ## Citation
 
-Cite the software and manuscript using [CITATION.cff](CITATION.cff). A [manuscript BibTeX entry](public/research/schwarzschild-ray-tracing.bib) is also available.
+The preprint was posted on Hexagon on December 31, 2026 ([`hexagon:2612.12532v1`](https://hexagonmath.org/2612.12532v1)). Cite the software or preprint using [CITATION.cff](CITATION.cff), or download the [preprint BibTeX entry](public/research/schwarzschild-ray-tracing.bib).
