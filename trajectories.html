@@ -1,9 +1,19 @@
 <!doctype html>
 <html lang="en" data-theme="dark"><head>
+<script src="/arrival.js"></script>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/platform.css">
+<link rel="stylesheet" href="/src/release.css">
+<link rel="stylesheet" href="/src/plate.css">
+<link rel="stylesheet" href="/src/entry.css">
+<link rel="stylesheet" href="/src/collection.css">
+
+<link rel="preload" href="/type/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/type/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+
+
 <title>Trajectory Explorer | Black Hole Observatory</title>
 <meta name="description" content="Integrate individual photon paths around a Schwarzschild black hole and compare them with the effective potential.">
 <link rel="canonical" href="https://black-hole-raytracer.vercel.app/trajectories.html">
@@ -11,8 +21,8 @@
 <meta property="og:title" content="Trajectory Explorer | Black Hole Observatory">
 <meta property="og:description" content="Integrate individual photon paths around a Schwarzschild black hole and compare them with the effective potential.">
 <meta property="og:url" content="https://black-hole-raytracer.vercel.app/trajectories.html">
-<meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
-<meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
+<meta property="og:image" content="https://black-hole-raytracer.vercel.app/observatory.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
 <meta property="og:site_name" content="Black Hole Observatory">
 <meta property="og:locale" content="en_US">
@@ -20,18 +30,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trajectory Explorer | Black Hole Observatory">
 <meta name="twitter:description" content="Integrate individual photon paths around a Schwarzschild black hole and compare them with the effective potential.">
-<meta name="twitter:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta name="twitter:image" content="https://black-hole-raytracer.vercel.app/observatory.png">
 <meta name="twitter:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
-<script>try {const p=localStorage.getItem('bho-theme')||'system';document.documentElement.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;} catch {}</script>
+<script>try {const p=localStorage.getItem('bho-theme')||'dark';document.documentElement.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;} catch {}</script>
 
 </head><body class="platform ">
 <a class="skip-link" href="#page-main">Skip to content</a>
 <header class="site-header">
-  <a class="site-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a>
-  <nav class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html">Observe</a><a href="/research.html">Research</a><a href="/lab.html">Research Lab</a><a href="/trajectories.html" aria-current="page">Trajectory Explorer</a><a href="/guide.html">Guide</a><a href="/reproducibility.html">Reproducibility</a></nav>
-  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="false">Dark</button></div>
+  <div class="identity"><a class="site-brand" aria-label="Black Hole Observatory home" href="/"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a><a class="creator" rel="author" href="https://aadityasahu.vercel.app/">By Aaditya Sahu <span aria-hidden="true">↗</span></a></div>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false">Menu</button>
+  <nav id="navigation" class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html" aria-current="true">Observe</a><a href="/research.html">Research</a><a href="/guide.html">Guide</a></nav>
+  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="true">Dark</button></div>
 </header>
-<main id="page-main" class="layout-wrap content-main" tabindex="-1"><header class="page-heading"><h1>Trajectory Explorer</h1><p>Follow one incoming photon. Small changes in its impact parameter decide whether it escapes or crosses the horizon.</p></header>
+<nav class="section-links" aria-label="Observe views"><a href="/observe.html">Simulator</a><a href="/trajectories.html" aria-current="page">Trajectories</a></nav>
+
+<main id="page-main" class="layout-wrap content-main" tabindex="-1"><header class="page-heading"><img class="ray-plate" src="/views/trajectories.svg" alt="" width="480" height="240">
+<h1>Trajectory Explorer</h1><p>Follow one incoming photon. Small changes in its impact parameter decide whether it escapes or crosses the horizon.</p></header>
 <div class="trajectory-layout">
   <section class="trajectory-plot" aria-labelledby="path-heading">
     <div class="plot-heading"><h2 id="path-heading">Photon path</h2><div class="plot-actions"><label for="trajectory-scale" class="visually-hidden">Path extent</label><select id="trajectory-scale"><option value="8">Near view</option><option value="28">Full launch</option></select><button class="action compact" id="export-path" disabled>Export SVG</button></div></div>
@@ -52,6 +66,10 @@
   <div id="potential-plot" class="plot-stage"></div><p class="plot-note">The horizontal line marks normalized photon energy. An intersection gives an analytical turning point. The moving dot shows the radius of the selected numerical sample when it lies within the plot. The ISCO is a reference for massive circular orbits.</p></section>
 </div>
 </main>
-<footer class="site-footer"><a href="/">Black Hole Observatory</a><div><a href="/reproducibility.html">Reproduce the results</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub</a></div></footer>
+<footer class="site-footer">
+  <a class="signature" href="https://aadityasahu.vercel.app/" rel="author"><img src="/favicon.svg" width="34" height="34" alt="">Aaditya Sahu <span aria-hidden="true">↗</span></a>
+  <nav aria-label="Project links"><a href="/reproducibility.html">Data</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub ↗</a></nav>
+  <a class="continue-link" href="/observe.html">Observe <span aria-hidden="true">→</span></a>
+</footer>
 <script type="module" src="/src/trajectory-page.js"></script>
 </body></html>

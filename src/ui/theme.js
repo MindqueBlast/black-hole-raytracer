@@ -8,8 +8,8 @@ function systemPrefersDark() {
 }
 
 export function getThemePreference() {
-  const stored = storageGet(STORAGE_KEY, 'system');
-  return PREFERENCES.has(stored) ? stored : 'system';
+  const stored = storageGet(STORAGE_KEY, 'dark');
+  return PREFERENCES.has(stored) ? stored : 'dark';
 }
 
 export function resolveTheme(preference = getThemePreference()) {

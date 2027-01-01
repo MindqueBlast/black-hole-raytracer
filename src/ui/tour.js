@@ -395,7 +395,7 @@ function maybeShowCameraHint() {
   if (storageGet(KEY_HINT_CAMERA)) return;
   ensureDom();
   els.hintBody.textContent =
-    'Drag the image to orbit the camera. The tour is available in Help.';
+    'Drag the image to orbit the camera. The tour is available under Tour.';
   els.hint.hidden = false;
   els.root.hidden = false;
 }
@@ -404,10 +404,8 @@ export function initTour({ helpButton } = {}) {
   ensureDom();
 
   if (helpButton) {
-    helpButton.addEventListener('click', () => startTour());
+    helpButton.addEventListener('click', () => storageGet(KEY_DONE) ? startTour() : showWelcome());
   }
 
-  if (!storageGet(KEY_DONE)) {
-    showWelcome();
-  }
+
 }

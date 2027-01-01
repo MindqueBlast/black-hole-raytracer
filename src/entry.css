@@ -1,0 +1,88 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .site-header {
+    view-transition-name: masthead;
+  }
+  html {
+    --step: 9px;
+  }
+  html[data-arrival="back"] {
+    --step: -9px;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 160ms;
+  }
+  ::view-transition-old(root) {
+    animation: leave-page 115ms ease-out both;
+  }
+  ::view-transition-new(root) {
+    animation: enter-page 175ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  }
+  html[data-arrival="dive"]::view-transition-old(root) {
+    animation: dive 240ms cubic-bezier(0.3, 0, 0.4, 1) both;
+  }
+  @keyframes leave-page {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes enter-page {
+    from {
+      opacity: 0.35;
+      transform: translateX(var(--step));
+    }
+  }
+  @keyframes dive {
+    to {
+      opacity: 0;
+      transform: scale(1.19);
+    }
+  }
+  .site-brand ellipse {
+    transform-origin: 20px 20px;
+    transition: rotate 280ms cubic-bezier(0.2, 0.75, 0.2, 1);
+    rotate: var(--orbit, 0deg);
+  }
+  .platform :is(.site-nav.open, .files[open] > div) {
+    animation: open-title 145ms ease-out backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-arrival="dive"] #canvas-container {
+    view-transition-name: sky;
+  }
+  html[data-arrival="dive"]::view-transition-group(sky) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.2, 0.74, 0.19, 1);
+    z-index: 3;
+    overflow: clip;
+  }
+  html[data-arrival="dive"]::view-transition-image-pair(sky) {
+    isolation: isolate;
+  }
+  html[data-arrival="dive"]::view-transition-old(sky),
+  html[data-arrival="dive"]::view-transition-new(sky) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+  html[data-arrival="dive"]::view-transition-old(sky) {
+    animation: fade-sky 340ms ease-in both;
+  }
+  html[data-arrival="dive"]::view-transition-new(sky) {
+    animation: show-sky 205ms 135ms ease-out both;
+  }
+  @keyframes fade-sky {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes show-sky {
+    from {
+      opacity: 0;
+    }
+  }
+}

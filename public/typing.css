@@ -1,0 +1,8 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  ::highlight(unwritten) {
+    color: transparent;
+  }
+  ::highlight(typing-tip) {
+    color: var(--obs-accent);
+  }
+}

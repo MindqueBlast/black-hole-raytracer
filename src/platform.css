@@ -8,8 +8,6 @@
   --obs-accent: #ecc28e;
   --obs-accent-ink: #25170d;
   --obs-edge: clamp(1rem, 4vw, 4.75rem);
-  --obs-display: var(--font-sans);
-  --obs-heading: 'Instrument Serif', Georgia, serif;
   background: var(--obs-bg);
   color: var(--obs-ink);
   min-height: 100svh;
@@ -79,9 +77,8 @@ main[id] { scroll-margin-block-start: 1rem; }
 .site-footer a { color: inherit; text-decoration: none; }
 .site-footer a:hover { color: var(--obs-accent); }
 .layout-wrap { width: min(100%, 1500px); margin-inline: auto; padding-inline: var(--obs-edge); }
-.content-main { padding-block: clamp(2.5rem, 6vw, 6.5rem); }
-.page-heading { max-width: 52rem; margin-bottom: clamp(2rem, 5vw, 4.8rem); }
-.page-heading h1 { font: 400 clamp(3.05rem, 6.4vw, 6.4rem)/.92 var(--obs-heading); letter-spacing: -.035em; text-wrap: balance; }
+.content-main { padding-bottom: clamp(3rem, 6vw, 6rem); }
+.page-heading { width: 100%; }
 .page-heading p { margin-top: 1rem; max-width: 56ch; color: var(--obs-muted); font-size: clamp(.97rem, 1.55vw, 1.2rem); }
 .platform .technical { font: .76rem/1.45 var(--font-mono); letter-spacing: .04em; }
 .button-row, .plot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
@@ -123,7 +120,6 @@ main[id] { scroll-margin-block-start: 1rem; }
 .hero-render img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 68% 53%; }
 .home-hero::after { content: ''; pointer-events: none; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0b0b0d 2%, #0b0b0df5 16%, #0b0b0dc8 33%, #0b0b0d1a 58%, transparent 72%); }
 .hero-copy { padding: 3.5rem 0 4.6rem var(--obs-edge); min-width: min(38rem, 53vw); }
-.hero-copy h1 { font: 400 clamp(4rem, 9.1vw, 9.65rem)/.84 var(--obs-heading); letter-spacing: -.04em; }
 .hero-copy > p:not(.technical) { margin-block: 1.45rem 1.7rem; max-width: 36ch; color: #d9cfc3; font-size: clamp(.94rem, 1.25vw, 1.13rem); }
 .hero-model { margin-bottom: 1.25rem; color: #ebbe87; text-transform: uppercase; }
 .hero-copy .primary { background: #ebbe87; color: #22150b; border-color: #ebbe87; }
@@ -144,7 +140,7 @@ main[id] { scroll-margin-block-start: 1rem; }
 .research-heading .author { font-weight: 650; color: var(--obs-ink); margin-top: 1.4rem; }
 .research-heading .author + p { margin-top: .25rem; font-size: .99rem; }
 .research-heading .button-row { margin-top: 1.5rem; }
-.publication-layout { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(14rem,1fr); gap: clamp(1.5rem,11vw,10rem); align-items: start; }
+.publication-layout { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(14rem,1fr); gap: clamp(1.5rem,6vw,6rem); align-items: start; }
 .publication-copy > section, .publication-aside, .section-rule { border-top: 1px solid var(--obs-rule); padding-top: 1.5rem; }
 .publication-copy > section + section { margin-top: 2.4rem; }
 .reading-copy { max-width: 73ch; }
@@ -242,7 +238,7 @@ body.immersive-active { overflow: hidden; }
 .trajectory-layout input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--obs-accent); }
 .range-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .85rem; font-size: .84rem; }
 .trajectory-layout select, #impact-number { color: var(--obs-ink); background: var(--obs-bg); border: 1px solid var(--obs-rule); border-radius: 3px; min-height: 44px; padding: .32rem .48rem; }
-#impact-number { width: 9rem; max-width: 50%; font: .78rem var(--font-mono); }
+#impact-number { width: 18ch; min-width: 16ch; max-width: 100%; font: .84rem var(--font-mono); }
 #trajectory-status { margin: 1rem 0 .6rem; color: var(--obs-accent); }
 .measurements { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: .48rem .65rem; margin: 0; border-top: 1px solid var(--obs-rule); padding-top: .7rem; font-size: .8rem; }
 .measurements dt, .measurements dd { line-height: 1.4; margin: 0; }
@@ -275,14 +271,11 @@ body.immersive-active { overflow: hidden; }
   .hero-render img { object-position: 50% 48%; }
   .home-hero::after { background: linear-gradient(0deg,#0b0b0d 36%,#0b0b0db5 55%,transparent 77%); }
   .hero-copy { min-width: 0; padding: 0 var(--obs-edge) 4.55rem; }
-  .hero-copy h1 { font-size: clamp(3.45rem, 13vw, 5.4rem); }
   .hero-caption { left: var(--obs-edge); right: auto; font-size: .64rem!important; }
   .home-index, .figure-grid, .lab-explanations { grid-template-columns: minmax(0,1fr); }
   .observe-tools { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-render { animation: open-render 850ms var(--ease-out) both; transform-origin: 70% 50%; }
-  .hero-copy { animation: open-title 620ms var(--ease-out) both; }
   .platform dialog[open] { animation: open-title 260ms var(--ease-out) both; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -302,21 +295,9 @@ body.platform.immersive-active { overflow: hidden; }
 .platform .app-main { height: auto; grid-template-rows: auto; }
 .platform .side-rail, .platform .control-rail, .platform .science-panel { overflow: visible; max-height: none; }
 .platform .validation-table { max-height: none; }
-.platform .guide-hero h1 { font: 400 clamp(3rem, 6vw, 5.2rem)/.94 var(--obs-heading); letter-spacing: -.035em; }
-.platform .view-heading h1 { font: 400 clamp(2.5rem, 4vw, 4rem)/.9 var(--obs-heading); letter-spacing: -.03em; }
 .platform .hero-copy > p:not(.technical) { max-width: 33ch; }
-.platform .publication-copy h2, .platform .home-index h2, .platform .figure-section > h2 {
-  font: 400 clamp(2.1rem, 3.5vw, 3.55rem)/.95 var(--obs-heading);
-  letter-spacing: -.02em;
-}
+
 .platform .hero-copy h1 { text-shadow: 0 2px 24px #0b0b0d80; }
 .platform #raytracer-canvas { touch-action: pan-y pinch-zoom; }
 .platform .viewport-panel.immersive { position: fixed; top: 0; }
 .platform .viewport-panel:is(:fullscreen,.immersive) .canvas-container { height: auto; }
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: 125ms ease-in both fade-out; }
-  ::view-transition-new(root) { animation: 190ms ease-out both fade-in; }
-}
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes fade-in { from { opacity: 0; } }

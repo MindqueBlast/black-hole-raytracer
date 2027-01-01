@@ -1,6 +1,16 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-theme-pref="system">
+<html lang="en" data-theme="dark" data-theme-pref="dark">
   <head>
+<script src="/arrival.js"></script>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/platform.css">
+<link rel="stylesheet" href="/src/release.css">
+<link rel="stylesheet" href="/src/plate.css">
+<link rel="stylesheet" href="/src/entry.css">
+<link rel="stylesheet" href="/src/collection.css">
+
+<link rel="preload" href="/type/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/type/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,8 +21,8 @@
 <meta property="og:title" content="Guide | Black Hole Observatory">
 <meta property="og:description" content="Understand ray bending, the photon sphere, the accretion disk, and the limits of the Schwarzschild renderer.">
 <meta property="og:url" content="https://black-hole-raytracer.vercel.app/guide.html">
-<meta property="og:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
-<meta property="og:image:width" content="1381"><meta property="og:image:height" content="799">
+<meta property="og:image" content="https://black-hole-raytracer.vercel.app/observatory.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
 <meta property="og:site_name" content="Black Hole Observatory">
 <meta property="og:locale" content="en_US">
@@ -20,12 +30,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Guide | Black Hole Observatory">
 <meta name="twitter:description" content="Understand ray bending, the photon sphere, the accretion disk, and the limits of the Schwarzschild renderer.">
-<meta name="twitter:image" content="https://black-hole-raytracer.vercel.app/research/F1-render.png">
+<meta name="twitter:image" content="https://black-hole-raytracer.vercel.app/observatory.png">
 <meta name="twitter:image:alt" content="Ray-traced Schwarzschild black hole and lensed accretion disk">
     <script>
       (function () {
         try {
-          var pref = localStorage.getItem('bho-theme') || 'system';
+          var pref = localStorage.getItem('bho-theme') || 'dark';
           var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           var theme = pref === 'light' || pref === 'dark' ? pref : (dark ? 'dark' : 'light');
           document.documentElement.dataset.theme = theme;
@@ -36,24 +46,25 @@
         }
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+
+
+
   </head>
   <body class="platform guide-page">
     <div class="guide-shell">
       <a class="skip-link" href="#page-main">Skip to content</a>
 <header class="site-header">
-  <a class="site-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a>
-  <nav class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html">Observe</a><a href="/research.html">Research</a><a href="/lab.html">Research Lab</a><a href="/trajectories.html">Trajectory Explorer</a><a href="/guide.html" aria-current="page">Guide</a><a href="/reproducibility.html">Reproducibility</a></nav>
-  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="false">Dark</button></div>
+  <div class="identity"><a class="site-brand" aria-label="Black Hole Observatory home" href="/"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="19" ry="5" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Black Hole <strong>Observatory</strong></span></a><a class="creator" rel="author" href="https://aadityasahu.vercel.app/">By Aaditya Sahu <span aria-hidden="true">↗</span></a></div>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false">Menu</button>
+  <nav id="navigation" class="site-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/observe.html">Observe</a><a href="/research.html">Research</a><a href="/guide.html" aria-current="page">Guide</a></nav>
+  <div class="site-theme" role="group" aria-label="Color theme" data-tour="theme"><button type="button" data-theme-option="system" aria-pressed="false">System</button><button type="button" data-theme-option="light" aria-pressed="false">Light</button><button type="button" data-theme-option="dark" aria-pressed="true">Dark</button></div>
 </header>
 
       <main class="guide-main" id="page-main" tabindex="-1">
         <header class="guide-hero">
-          <p class="guide-kicker font-mono">Schwarzschild spacetime</p>
-          <h1>How the ray tracer works</h1>
-          <p class="guide-lede">There are a few things in the image that are easy to misinterpret. Here is how the light paths, the shadow, and the disk are calculated.</p>
+          <img class="ray-plate" src="/views/guide.svg" alt="" width="480" height="240">
+<h1>How the ray tracer works</h1>
+          <p class="guide-lede">The shadow looks larger than the horizon. To see why, trace a ray backward from the camera.</p>
         </header>
 
         <div class="educational-container">
@@ -77,7 +88,7 @@
                     <line x1="12" y1="16" x2="12" y2="12" />
                     <line x1="12" y1="8" x2="12.01" y2="8" />
                   </svg>
-                  <span><strong>Try it:</strong> Open the <a href="/">simulator</a> and drag the canvas to rotate the camera. Change the inclination and compare the direct image of the disk with the lensed images.</span>
+                  <span><strong>Try it:</strong> Open the <a href="/observe.html">simulator</a> and drag the canvas to rotate the camera. Change the inclination and compare the direct image of the disk with the lensed images.</span>
                 </div>
 
                 <div class="physics-card">
@@ -182,7 +193,11 @@
             <a href="/observe.html">Back to simulator</a>
           </p>
         </footer>
-      </main><footer class="site-footer"><a href="/">Black Hole Observatory</a><div><a href="/reproducibility.html">Reproduce the results</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub</a></div></footer>
+      </main><footer class="site-footer">
+  <a class="signature" href="https://aadityasahu.vercel.app/" rel="author"><img src="/favicon.svg" width="34" height="34" alt="">Aaditya Sahu <span aria-hidden="true">↗</span></a>
+  <nav aria-label="Project links"><a href="/reproducibility.html">Data</a><a href="https://github.com/MindqueBlast/black-hole-raytracer">GitHub ↗</a></nav>
+  <a class="continue-link" href="/research.html">Research <span aria-hidden="true">→</span></a>
+</footer>
     </div>
 
     <script type="module" src="/src/guide.js"></script>

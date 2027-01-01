@@ -2,11 +2,13 @@ cff-version: 1.2.0
 message: "If you use the software, cite it using this file. To cite the Hexagon preprint, use preferred-citation."
 title: Black Hole Observatory
 type: software
+license: MIT
 authors:
   - family-names: Sahu
     given-names: Aaditya Bhaumik
-version: 1.0.0
-date-released: "2026-12-28"
+    orcid: https://orcid.org/0009-0007-6917-7997
+version: 1.1.0
+date-released: "2027-01-01"
 repository-code: https://github.com/MindqueBlast/black-hole-raytracer
 url: https://black-hole-raytracer.vercel.app/
 abstract: "An interactive Schwarzschild spatial null-geodesic renderer with a photon trajectory explorer and numerical validation tools."

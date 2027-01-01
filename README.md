@@ -45,3 +45,7 @@ The command `node scripts/run-validation.js` reproduces the numerical experiment
 ## Citation
 
 The preprint was posted on Hexagon on December 31, 2026 ([`hexagon:2612.12532v1`](https://hexagonmath.org/2612.12532v1)). Cite the software or preprint using [CITATION.cff](CITATION.cff), or download the [preprint BibTeX entry](public/research/schwarzschild-ray-tracing.bib).
+
+## License
+
+Original software is released under the [MIT License](LICENSE). Third-party dependencies and bundled fonts remain under their respective licenses (see [font license notices](public/type/)). The Hexagon preprint has its own CC BY 4.0 license; cite the paper separately from the software.

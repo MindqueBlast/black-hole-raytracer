@@ -1355,13 +1355,8 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;background:var(--ac
 @keyframes status-pulse {0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes guide-reveal {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){
-  .view-heading{animation:page-in 420ms var(--ease-out) both}
-  .view-toolbar{animation:page-in 420ms 45ms var(--ease-out) both}
-  .canvas-container{animation:data-enter 550ms 70ms var(--ease-out) both;transition:border-color 220ms var(--ease-out),box-shadow 300ms var(--ease-out)}
-  .side-rail{animation:instrument-enter 520ms 140ms var(--ease-out) both}
-  .viewport-hud,.view-caption{animation:data-enter 420ms 180ms var(--ease-out) both}
-  .guide-hero{animation:page-in 480ms var(--ease-out) both}
-  .accordion-item{animation:guide-reveal 400ms var(--ease-out) both;transition:border-color 250ms var(--ease-out),background-color 250ms var(--ease-out)}
+  .canvas-container{animation:none;transition:border-color 220ms var(--ease-out),box-shadow 300ms var(--ease-out)}
+  .accordion-item{animation:none;transition:border-color 250ms var(--ease-out),background-color 250ms var(--ease-out)}
   .accordion-item:nth-child(2){animation-delay:75ms}.accordion-item:nth-child(3){animation-delay:150ms}
   .brand-mark svg{animation:orbit-once 600ms var(--ease-out) both}
   .new-result{animation:data-enter 380ms var(--ease-out) both}

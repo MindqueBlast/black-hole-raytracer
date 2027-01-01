@@ -92,4 +92,32 @@ export function initObservation({ currentExportMetadata, applyConfiguration }) {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && view.classList.contains('immersive')) setImmersive(false);
   });
+
+  const focusBtn = el('focus-view');
+  function setFocus(active) {
+    document.body.classList.toggle('focus-view', active);
+    if (focusBtn) {
+      focusBtn.setAttribute('aria-pressed', String(active));
+      focusBtn.textContent = active ? 'Exit focus' : 'Focus';
+    }
+    window.dispatchEvent(new Event('resize'));
+  }
+  if (focusBtn) focusBtn.onclick = () => setFocus(!document.body.classList.contains('focus-view'));
+  document.addEventListener('keydown', event => {
+    if (document.querySelector('dialog[open],.tour-welcome:not([hidden]),.tour-card:not([hidden])') || event.defaultPrevented) return;
+    if (!event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey &&
+        !event.target.closest('button,a,input,textarea,select,[contenteditable]')) {
+      if (event.key.toLowerCase() === 't') el('trace-pixel').click();
+      if (event.code === 'Space') {
+        event.preventDefault();
+        el('btn-play-pause').click();
+      }
+    }
+    if (event.key === 'Escape' && document.body.classList.contains('focus-view')) setFocus(false);
+    if ((event.key === 'f' || event.key === 'F') && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      setFocus(!document.body.classList.contains('focus-view'));
+    }
+  });
 }

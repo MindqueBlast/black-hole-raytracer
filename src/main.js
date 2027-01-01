@@ -1,3 +1,4 @@
+import { initPhoton } from './ui/photon.js';
 import * as THREE from 'three';
 import { vertexShader, fragmentShader } from './shader.js';
 import { clampScene } from './physics/disk.js';
@@ -15,6 +16,7 @@ import { criticalImpactParameter } from './physics/geodesic.js';
 import { initTour } from './ui/tour.js';
 import { initWorkbench } from './ui/workbench.js';
 import { showToast } from './ui/toast.js';
+import { initCompare } from './ui/compare.js';
 
 const canvas = document.getElementById('raytracer-canvas');
 const container = document.getElementById('canvas-container');
@@ -157,6 +159,21 @@ function syncControlsFromScene(sceneState) {
   if (inputDiskOuter) inputDiskOuter.value = (sceneState.diskOuter / (2 * sceneState.mass)).toFixed(1);
 }
 
+// Oblique projection of the camera direction. Only update when the view changes.
+let framePlaceholder = document.querySelector('.sky-loading');
+const cameraPosition = document.getElementById('camera-position');
+const cameraBearing = document.getElementById('camera-bearing');
+const hudAngle = document.getElementById('hud-angle');
+function drawDirection() {
+  hudAngle.textContent = THREE.MathUtils.radToDeg(camTilt).toFixed(1) + '°';
+  const horizontal = Math.cos(camTilt);
+  const x = 45 * horizontal * Math.cos(camOrbit);
+  const y = 12 * horizontal * Math.sin(camOrbit) - 21 * Math.sin(camTilt);
+  cameraPosition.setAttribute('cx', x);
+  cameraPosition.setAttribute('cy', y);
+  cameraBearing.setAttribute('d', 'M0 0L' + x + ' ' + y);
+}
+
 function updateHudValues() {
   const mass = parseFloat(sliderMass.value);
   let inner = parseFloat(sliderDiskInner.value);
@@ -220,6 +237,7 @@ function updateHudValues() {
 
   camTilt = THREE.MathUtils.degToRad(tilt);
   uniforms.uCameraTilt.value = camTilt;
+  drawDirection();
   markDirty();
 }
 
@@ -297,6 +315,7 @@ toggleHorizonOff.addEventListener('change', (e) => {
 });
 
 function syncTiltReadout() {
+  drawDirection();
   const tiltDeg = Math.round(THREE.MathUtils.radToDeg(camTilt));
   sliderTilt.value = String(tiltDeg);
   if (inputTilt) inputTilt.value = String(tiltDeg);
@@ -326,6 +345,8 @@ canvas.addEventListener('pointermove', event => {
   if (drag?.id !== event.pointerId) return;
   const dx = event.clientX - drag.x;
   const dy = event.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx,dy)<=5) return;
+  drag.moved = true;
   drag.x = event.clientX;
   drag.y = event.clientY;
   const directTouch = event.pointerType === 'touch';
@@ -567,7 +588,12 @@ function applyConfiguration(config) {
   resizeCanvas();
 }
 
+drawDirection();
 initObservation({ currentExportMetadata, applyConfiguration });
+if (new URLSearchParams(location.search).get('play') === '1' &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(false);
+initCompare(canvas, () => renderer.render(scene, camera));
+initPhoton(canvas, uniforms);
 canvas.addEventListener('webglcontextlost', () => {
   setPaused(true);
   document.getElementById('viewport-error').hidden = false;
@@ -586,6 +612,10 @@ function animate() {
 
   if (needsRender) {
     renderer.render(scene, camera);
+    if (framePlaceholder) {
+      framePlaceholder.remove();
+      framePlaceholder = null;
+    }
     needsRender = false;
     frameCount++;
   }

@@ -2,7 +2,7 @@
 export const MODEL_ID = 'schwarzschild-cartesian-v1';
 
 /** Application version recorded in sidecars (keep in sync with package.json). */
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 export {
   DEFAULT_MAX_STEPS,
